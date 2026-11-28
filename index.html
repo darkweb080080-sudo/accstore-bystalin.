@@ -399,6 +399,22 @@ html:not([data-theme=light]):not(.has-img) #bg{background:linear-gradient(180deg
 @media(max-width:800px){html:not([data-theme=light]):not(.has-img) #bg{background-position:30% center}}
 .hero .hw{margin-left:clamp(0px,30%,360px)}
 .hero0{min-height:0!important;padding:8px 0 0!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* v10: yakuniy sayqal */
+#themeBtn{width:46px;height:46px;border-radius:50%!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(14,34,78,.9),rgba(6,16,40,.92));border:1px solid rgba(61,180,255,.5);color:#cfe8ff;box-shadow:0 0 14px rgba(61,180,255,.35)}
+#lang{display:flex;gap:10px;align-items:center}
+.fl.h .qbtn{flex:0 0 auto;align-self:flex-end;display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:12px;white-space:nowrap}
+.fl .sq{background:rgba(3,10,28,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%233db4ff' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 12px center no-repeat!important;padding-left:38px!important}
+#list .card{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+#list .card:hover{transform:translateY(-6px);border-color:#6fd0ff;box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 30px rgba(61,180,255,.5),inset 0 0 26px rgba(61,180,255,.1)}
+#list .card .ph{border:1px solid rgba(61,180,255,.4);border-radius:10px;box-shadow:0 0 14px rgba(61,180,255,.18)}
+#list .card:hover .ph{filter:brightness(1.1) saturate(1.1)}
+.price{font-size:22px;font-weight:800;color:#fff}.price .usd{color:#3db4ff;font-size:14px;font-weight:600}
+.gal img{border:1px solid rgba(61,180,255,.35);border-radius:8px}
+@media(max-width:700px){.fl.h .qbtn{padding:10px 16px}#themeBtn{width:40px;height:40px}.avc{width:40px;height:40px}}
+@media(min-width:700px) and (max-width:1000px){.w{max-width:100%}.fl.h{margin-left:0;margin-right:0}}
+.qbtn .ic{color:#fff!important;filter:none!important}
+#list{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))!important;align-items:start}
 </style>
 </head>
 <body>

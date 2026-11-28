@@ -142,7 +142,7 @@ window.addEventListener("scroll",function(){ var h = document.documentElement; p
   var IMG = get("bgimg","");
   function eff(){ if(S.th==="auto"){ var h = new Date().getHours(); return (h>=7&&h<19)?"light":"dark"; } return S.th; }
   function apply(){
-    var th = eff(); R.setAttribute("data-theme",th);
+    var th = eff(); R.setAttribute("data-theme",th); if(typeof icon==="function") icon();
     var m = document.querySelector('meta[name=theme-color]'); if(!m){ m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); } m.content = th==="light"?"#eaf1ff":"#05070f";
     var useImg = S.bg==="image" && IMG; R.classList.toggle("has-img",!!useImg); R.classList.toggle("fx-off",!S.fx);
     var el = document.getElementById("bgimg"); if(el){ el.style.backgroundImage = useImg ? 'url("'+IMG+'")' : "none"; el.style.setProperty("--bl",S.bl+"px"); }
@@ -189,7 +189,12 @@ window.addEventListener("scroll",function(){ var h = document.documentElement; p
     try{ var fl = e.target.files[0]; e.target.value = ""; var bl = window.OxEdit ? await window.OxEdit.open(fl,{w:1600}) : fl; if(!bl) return; var d = await new Promise(function(ok){ var fr = new FileReader(); fr.onload = function(){ ok(fr.result); }; fr.readAsDataURL(bl); }); if(!set("bgimg",d)){ document.getElementById("terr").textContent = L().err; return; } IMG = d; S.bg = "image"; save(); apply(); draw(); }
     catch(x){ document.getElementById("terr").textContent = L().err; }
   });
-  document.getElementById("themeBtn").addEventListener("click",function(){ draw(); dlg.showModal(); });
+  var MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5z"/></svg>', SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var tbn = document.getElementById("themeBtn");
+  function icon(){ if(tbn) tbn.innerHTML = eff()==="dark" ? MOON : SUN; }
+  tbn.addEventListener("click",function(){ S.th = eff()==="dark" ? "light" : "dark"; save(); apply(); icon(); });
+  window.OxFx = {settings:function(){ draw(); dlg.showModal(); }};
+  icon();
   apply();
 })();
 
