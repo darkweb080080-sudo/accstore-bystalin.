@@ -108,7 +108,7 @@ var ST = {rate:12500,markup:20,cards:[],usdt:"",net:"TRC20"};
 function usd(n){ var v = n/(ST.rate||12500); return "$"+(v>=100?fmt(v):v.toFixed(2)); }
 function pmap(v){ var x = 300000*Math.pow(150e6/300000,v/1000), st = x<1e6?1e4:x<1e7?1e5:1e6; return Math.min(150e6,Math.round(x/st)*st); }
 function toast(m){ var e = $("toast"); e.textContent = m; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; },3500); }
-function errMsg(e){ var m = (e && (e.message||e.error_description)) || ""; var map = {login_required:t("need_login"),banned:t("banned"),own_account:t("own"),not_available:"Bu akkaunt endi sotuvda emas.",payment_pending:t("pending"),dup_txid:"Bu TXID oldin ishlatilgan.",bad_txid:"TXID noto'g'ri.",forbidden:"Ruxsat yo'q.",deal_closed:"Bitim yopilgan."}; return map[m] || m || t("err"); }
+function errMsg(e){ var m = (e && (e.message||e.error_description)) || ""; if(/exp.{0,12}claim|JWT expired|invalid JWT/i.test(m)){ try{ sb.auth.signOut(); }catch(x){} SESS = null; ME = null; setTimeout(function(){ nav(); render(); },0); return "Sessiya muddati tugadi. Qayta kiring."; } var map = {login_required:t("need_login"),banned:t("banned"),own_account:t("own"),not_available:"Bu akkaunt endi sotuvda emas.",payment_pending:t("pending"),dup_txid:"Bu TXID oldin ishlatilgan.",bad_txid:"TXID noto'g'ri.",forbidden:"Ruxsat yo'q.",deal_closed:"Bitim yopilgan."}; return map[m] || m || t("err"); }
 function ago(d){ return Math.floor((Date.now()-new Date(d).getTime())/86400000); }
 function openDlg(html){ $("dbody").innerHTML = html; if(!$("dlg").open) $("dlg").showModal(); }
 function closeDlg(){ if($("dlg").open) $("dlg").close(); }
