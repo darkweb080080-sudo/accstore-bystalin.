@@ -302,6 +302,7 @@ function accCard(a){
     '<div class="price num">'+fmt(a.price)+' <span class="usd">≈ '+usd(a.price)+'</span></div>'+
     '<div class="row"><button class="btn p" type="button" data-act="buy" data-id="'+h(a.id)+'">'+t("buy")+'</button> <button class="btn" type="button" data-act="ask" data-id="'+h(a.id)+'">'+t("ask")+'</button>'+(canDel()?' <button class="btn bad" type="button" data-act="adel" data-id="'+h(a.id)+'">'+t("del")+'</button>':"")+'</div></div>';
 }
+function h1x(s){ var p = String(s).split(/,\s*/); return p.length>1 ? '<span class="w1">'+h(p[0])+',</span> <span class="w2">'+h(p.slice(1).join(", "))+'</span>' : h(s); }
 function drawMarket(){
   var mx = pmap(MK.pr); $("prv").textContent = fmt(mx)+" ≈ "+usd(mx);
   var q = MK.q.trim().toLowerCase();
@@ -311,7 +312,7 @@ function drawMarket(){
   $("empty").hidden = L.length>0;
 }
 async function vMarket(v){
-  v.innerHTML = '<section class="hero"><h1>'+t("h1")+'</h1><p class="lead">'+t("lead")+'</p><div class="trust"><span>'+ic("shield")+t("tr1")+'</span><span>'+ic("bolt")+t("tr2")+'</span><span>'+ic("clock")+t("tr3")+'</span><span>'+ic("hand")+t("tr4")+'</span></div></section>'+
+  v.innerHTML = '<section class="hero"><div class="hw"><h1>'+h1x(t("h1"))+'</h1><p class="lead">'+t("lead")+'</p><div class="trust"><span>'+ic("shield")+t("tr1")+'</span><span>'+ic("bolt")+t("tr2")+'</span><span>'+ic("clock")+t("tr3")+'</span><span>'+ic("hand")+t("tr4")+'</span></div></div></section>'+
    '<div class="fl h"><label><span>'+t("search")+'</span><input id="mq" value="'+h(MK.q)+'" placeholder="A-1001"></label>'+
    '<label><span>Rank</span><select id="mr"><option value="">'+t("rank_all")+'</option>'+RANKS.map(function(r){ return '<option'+(MK.rk===r?" selected":"")+'>'+r+'</option>'; }).join("")+'</select></label>'+
    '<label><span>'+t("fprice")+'</span><input id="mp" type="range" min="0" max="1000" value="'+MK.pr+'"><b id="prv"></b></label>'+
