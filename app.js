@@ -441,7 +441,8 @@ async function vSell(v){
           if(vf.size>1073741824){ er.textContent = t("vid_1g"); return; }
           vurl = await upVideo(vf,function(p){ $("vpg").hidden = false; $("vpg").firstChild.style.width = p+"%"; $("vnote").textContent = t("vid_up")+" "+p+"%"; });
         }
-        var r = await sb.from("accounts").insert({video:vurl,seller_id:SESS.user.id,rank:$("lr").value,level:+$("ll").value,skins:+$("lk").value,mythic:+$("lm").value,supercars:+$("lsc").value,price:+$("lp").value,description:$("ld").value.trim(),photos:urls});
+        var pl = {video:vurl,seller_id:SESS.user.id,rank:$("lr").value,level:+$("ll").value,skins:+$("lk").value,mythic:+$("lm").value,supercars:+$("lsc").value,price:+$("lp").value,description:$("ld").value.trim(),photos:urls}, r = await sb.from("accounts").insert(pl);
+        if(r.error && /schema cache|column/i.test(r.error.message||"")){ delete pl.video; delete pl.supercars; r = await sb.from("accounts").insert(pl); if(!r.error && vurl) toast("Video saqlanmadi: avval v4.sql ni Run qiling."); }
         if(r.error) throw r.error; toast(t("ok")); render();
       }catch(x){ er.textContent = errMsg(x); }
     });
