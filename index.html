@@ -14,7 +14,7 @@
 <meta property="og:description" content="Xavfsiz savdo: pul platformada saqlanadi, akkaunt QR orqali topshiriladi.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://darkweb080080-sudo.github.io/accstore-bystalin./">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"SAVDO byOXYGEN","alternateName":["SAVDO by OXYGEN","Oxygen Savdo"],"url":"https://darkweb080080-sudo.github.io/accstore-bystalin./","sameAs":["https://t.me/STOREe_ACC"]}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 
 :root{--bg:#080A14;--s:#12162B;--line:#2B3263;--ink:#E6EBFF;--ink2:#9AA4D2;--cy:#27F2FF;--mg:#FF3DDB}
@@ -316,6 +316,25 @@ nav.m a,#soc .btn,#soc .soon,.trust span{flex:0 0 auto;white-space:nowrap;paddin
 .fl.h select,.fl.h input{padding:7px 9px;font-size:13px}
 .mrow{display:flex;gap:6px;align-items:flex-end;align-self:flex-start;max-width:92%}.mrow.me{align-self:flex-end}.mrow .msg{max-width:100%;align-self:auto}
 .mav{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:linear-gradient(135deg,#1b2a55,#3a1b55);display:inline-flex;align-items:center;justify-content:center;font:700 13px "Chakra Petch",sans-serif;color:#fff}
+
+/* v6: oddiy shrift, Telegram uslubidagi chat, qoidalar */
+.num,.price,.price.num,.spec .num,.chips .chip{font-family:inherit!important;font-weight:700;letter-spacing:0}
+.spec .num{font-size:1em}.price.num{font-size:20px}
+.rl{margin:4px 0 12px 18px;padding:0}.rl li{margin:5px 0;line-height:1.45}.rbox{max-height:52vh;overflow:auto;padding-right:6px}
+.tg{display:grid;grid-template-columns:340px 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(10,14,28,.6)}
+.tg #ths{border-right:1px solid var(--line);max-height:72vh;overflow-y:auto;display:flex;flex-direction:column}
+.th2{display:flex;gap:10px;align-items:center;padding:10px 12px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-align:left;cursor:pointer;width:100%;font-family:inherit}
+.th2:hover{background:rgba(39,242,255,.06)}.th2.on{background:rgba(39,242,255,.14)}
+.th2 .mav{width:46px;height:46px;font-size:18px}.tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.t1,.t2{display:flex;justify-content:space-between;gap:8px;align-items:center}.t1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t1 small{color:var(--ink2);font-size:11px;flex:none}
+.pv{color:var(--ink2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.pv em{font-style:normal;color:var(--cy)}
+.th2 .bdg{position:static;transform:none;flex:none}
+.tg #conv{display:flex;flex-direction:column;min-height:420px;max-height:72vh;padding:0}
+.chh{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}.chh small{display:block;color:var(--ink2);font-size:12px}.chh .bk{display:none}
+.tg .msgs{flex:1;max-height:none;border:0;border-radius:0;padding:12px;background:radial-gradient(circle at 20% 10%,rgba(39,242,255,.06),transparent 40%),radial-gradient(circle at 80% 90%,rgba(255,61,219,.06),transparent 40%)}
+.tg .tgf{padding:8px 10px;margin:0;border-top:1px solid var(--line)}.tg .tgf input[type=text],.tg .tgf #mt{border-radius:20px}.tg #merr{margin:0 10px}
+@media(max-width:700px){.tg{grid-template-columns:1fr}.tg:not(.open) #conv{display:none}.tg.open #ths{display:none}.chh .bk{display:inline-flex}.tg #ths{border-right:0;max-height:75vh}}
+.th2.on{background:rgba(39,242,255,.14)!important;color:var(--ink)!important;box-shadow:none!important;border-color:var(--line)!important}.th2.on .pv{color:var(--ink2)}
 </style>
 </head>
 <body>
