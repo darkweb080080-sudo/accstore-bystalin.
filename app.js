@@ -155,10 +155,10 @@ function nav(){
   var gated = false;
   document.body.classList.toggle("gated",gated);
   var items = [["market","nav_market"],["sell","nav_sell"],["pp","nav_pp"],["rent","nav_rent"],["uc","nav_uc"]];
-  var o = gated ? "" : items.map(function(i){ return '<a href="#/'+(i[0]==="market"?"":i[0])+'" class="'+(route===i[0]?"on":"")+'">'+t(i[1])+'</a>'; }).join("");
-  if(isStaff()) o += '<a href="#/admin" class="'+(route==="admin"?"on":"")+'">'+t("nav_admin")+(isOwner()?" · EGA":"")+'</a>';
+  var o = gated ? "" : items.map(function(i){ return '<a href="#/'+(i[0]==="market"?"":i[0])+'" class="'+(route===i[0]?"on":"")+'">'+ic({market:"home",sell:"user",pp:"coins",rent:"cup",uc:"uc"}[i[0]])+t(i[1])+'</a>'; }).join("");
+  if(isStaff()) o += '<a href="#/admin" class="'+(route==="admin"?"on":"")+'">'+ic("shield")+t("nav_admin")+(isOwner()?" · EGA":"")+'</a>';
   $("nav").innerHTML = o;
-  $("soc").innerHTML = gated ? "" : '<a class="btn sm" target="_blank" rel="noopener" href="https://t.me/owner_accSTORE">'+t("soc_report")+'</a> <a class="btn sm" target="_blank" rel="noopener" href="https://t.me/STOREe_ACC">'+t("soc_chan")+'</a> <a class="btn sm" target="_blank" rel="noopener" href="https://www.youtube.com/@oxygenpubgmobileGG">YouTube</a> <span class="soon">'+t("soc_ig")+'</span>';
+  $("soc").innerHTML = gated ? "" : '<a class="btn sm" target="_blank" rel="noopener" href="https://t.me/owner_accSTORE">'+ic("headset")+t("soc_report")+'</a> <a class="btn sm" target="_blank" rel="noopener" href="https://t.me/STOREe_ACC">'+ic("tg")+t("soc_chan")+'</a> <a class="btn sm" target="_blank" rel="noopener" href="https://www.youtube.com/@oxygenpubgmobileGG">'+ic("yt")+'YouTube</a> <span class="soon">'+ic("ig")+t("soc_ig")+'</span>';
   var ab = $("authBtn"); ab.hidden = false; ab.className = SESS ? "avc" : "btn sm p"; ab.setAttribute("data-act",SESS?"mtoggle":"auth"); ab.setAttribute("data-id","in");
   ab.innerHTML = !SESS ? h(t("login")) : (ME&&ME.avatar ? '<img alt="" src="'+h(ME.avatar)+'">' : '<span>'+h(initial())+'</span>');
   var tb = $("themeBtn"); if(tb) tb.hidden = !!SESS;
@@ -227,6 +227,23 @@ async function authCfg(){
   try{ var r = await fetch(SB_URL+"/auth/v1/settings",{headers:{apikey:SB_KEY}}); AUTHCFG = await r.json(); }catch(e){ AUTHCFG = {}; }
   return AUTHCFG;
 }
+var IC = {
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+ coins:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ cup:'<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 14v4M8 21h8M10 18h4"/>',
+ uc:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 10v3a2 2 0 0 0 4 0v-3M16 10.5a2 2 0 1 0 0 3"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ headset:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 2-2 2-5 2"/>',
+ tg:'<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>',
+ yt:'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>',
+ ig:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="currentColor"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ hand:'<path d="M3 12l4-4 4 2 3-2 5 4-5 6-3-1-2 2-5-4z"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+};
+function ic(k){ return '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'; }
 var ICO = {
   google:'<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3a7.2 7.2 0 0 1-10.7-3.78H1.35v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.36 14.31a7.2 7.2 0 0 1 0-4.62V6.59H1.35a12 12 0 0 0 0 10.82z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.6 4.58 1.8l3.44-3.44A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.35 6.59l4.01 3.1A7.2 7.2 0 0 1 12 4.77z"/></svg>',
   facebook:'<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.69.23 2.69.23v2.95h-1.51c-1.49 0-1.96.93-1.96 1.88V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 24 12z"/></svg>',
@@ -294,7 +311,7 @@ function drawMarket(){
   $("empty").hidden = L.length>0;
 }
 async function vMarket(v){
-  v.innerHTML = '<section class="hero"><h1>'+t("h1")+'</h1><p class="lead">'+t("lead")+'</p><div class="trust"><span><i></i>'+t("tr1")+'</span><span><i></i>'+t("tr2")+'</span><span><i></i>'+t("tr3")+'</span><span><i></i>'+t("tr4")+'</span></div></section>'+
+  v.innerHTML = '<section class="hero"><h1>'+t("h1")+'</h1><p class="lead">'+t("lead")+'</p><div class="trust"><span>'+ic("shield")+t("tr1")+'</span><span>'+ic("bolt")+t("tr2")+'</span><span>'+ic("clock")+t("tr3")+'</span><span>'+ic("hand")+t("tr4")+'</span></div></section>'+
    '<div class="fl h"><label><span>'+t("search")+'</span><input id="mq" value="'+h(MK.q)+'" placeholder="A-1001"></label>'+
    '<label><span>Rank</span><select id="mr"><option value="">'+t("rank_all")+'</option>'+RANKS.map(function(r){ return '<option'+(MK.rk===r?" selected":"")+'>'+r+'</option>'; }).join("")+'</select></label>'+
    '<label><span>'+t("fprice")+'</span><input id="mp" type="range" min="0" max="1000" value="'+MK.pr+'"><b id="prv"></b></label>'+

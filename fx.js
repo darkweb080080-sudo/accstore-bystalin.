@@ -19,11 +19,11 @@ function chute(c1,c2){
 if(!reduce && bg){
   var cfg = [
     {l:6, w:70, d:62, dl:-6, c:["#27F2FF","#9ff8ff"], dx:"40px", sw:7},
-    {l:24,w:46, d:84, dl:-48,c:["#ff3ddb","#ffb3f2"], dx:"-30px",sw:9},
+    {l:24,w:46, d:84, dl:-48,c:["#2f6bff","#9cc4ff"], dx:"-30px",sw:9},
     {l:42,w:90, d:74, dl:-20,c:["#6a4bff","#c3b6ff"], dx:"30px", sw:8},
     {l:63,w:52, d:92, dl:-70,c:["#FFC53D","#ffe29a"], dx:"-40px",sw:10},
     {l:80,w:78, d:68, dl:-34,c:["#27F2FF","#9ff8ff"], dx:"-20px",sw:7.5},
-    {l:92,w:40, d:100,dl:-85,c:["#ff3ddb","#ffb3f2"], dx:"20px", sw:11}
+    {l:92,w:40, d:100,dl:-85,c:["#2f6bff","#9cc4ff"], dx:"20px", sw:11}
   ];
   cfg = cfg.slice(0, window.innerWidth<700 ? 3 : 4);
   cfg.forEach(function(o){
@@ -94,7 +94,7 @@ window.addEventListener("scroll",function(){ var h = document.documentElement; p
   }
   var m1=document.getElementById("m1"),m2=document.getElementById("m2");
   if(m1) m1.innerHTML=ridge(7,46,22,"#0b1230","rgba(39,242,255,.35)");
-  if(m2) m2.innerHTML=ridge(23,34,30,"#070a1c","rgba(255,61,219,.35)");
+  if(m2) m2.innerHTML=ridge(23,34,30,"#070a1c","rgba(47,107,255,.35)");
   var pl=document.querySelector("#bg .plane");
   if(pl) pl.innerHTML='<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M5 20Q10 14 30 14L95 14Q115 16 118 20Q115 24 95 26L30 26Q10 26 5 20Z" fill="#cfe3ff"/><path d="M12 14 4 3h12l10 11Z" fill="#9fc0f5"/><path d="M55 22 74 37h14L78 22Z" fill="#9fc0f5"/><path d="M60 14 74 3h12L78 14Z" fill="#9fc0f5"/><g fill="#27F2FF"><circle cx="40" cy="20" r="1.6"/><circle cx="50" cy="20" r="1.6"/><circle cx="60" cy="20" r="1.6"/><circle cx="105" cy="19" r="2"/></g></svg>';
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
