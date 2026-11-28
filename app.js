@@ -312,7 +312,7 @@ function drawMarket(){
   $("empty").hidden = L.length>0;
 }
 async function vMarket(v){
-  v.innerHTML = '<section class="hero"><div class="hw"><h1>'+h1x(t("h1"))+'</h1><p class="lead">'+t("lead")+'</p><div class="trust"><span>'+ic("shield")+t("tr1")+'</span><span>'+ic("bolt")+t("tr2")+'</span><span>'+ic("clock")+t("tr3")+'</span><span>'+ic("hand")+t("tr4")+'</span></div></div></section>'+
+  v.innerHTML = '<section class="hero hero0"><div class="sr"><h1>'+h1x(t("h1"))+'</h1><p class="lead">'+t("lead")+'</p></div></section>'+
    '<div class="fl h"><label><span>'+t("search")+'</span><input id="mq" value="'+h(MK.q)+'" placeholder="A-1001"></label>'+
    '<label><span>Rank</span><select id="mr"><option value="">'+t("rank_all")+'</option>'+RANKS.map(function(r){ return '<option'+(MK.rk===r?" selected":"")+'>'+r+'</option>'; }).join("")+'</select></label>'+
    '<label><span>'+t("fprice")+'</span><input id="mp" type="range" min="0" max="1000" value="'+MK.pr+'"><b id="prv"></b></label>'+
