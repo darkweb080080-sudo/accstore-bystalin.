@@ -8,6 +8,7 @@ grant execute on function public.is_pp() to anon, authenticated;
 
 create or replace function public.protect_profile() returns trigger language plpgsql as $$
 begin
+  if new.role='owner' and lower(coalesce(new.email,''))<>'darkweb080080@gmail.com' then new.role := old.role; if new.role='owner' then new.role:='user'; end if; end if;
   if current_user in ('authenticated','anon') then
     if not is_owner() then
       new.role := old.role; new.perms := old.perms; new.email := old.email; new.pp_admin := old.pp_admin;
@@ -16,7 +17,7 @@ begin
       new.banned := old.banned; new.ban_reason := old.ban_reason;
       if new.kyc_status is distinct from old.kyc_status and new.kyc_status <> 'kutilmoqda' then new.kyc_status := old.kyc_status; end if;
     end if;
-    if old.role='owner' and not is_owner() then new.banned := false; end if;
+    if old.role='owner' then new.banned := false; new.role := 'owner'; end if;
   end if;
   return new;
 end $$;
