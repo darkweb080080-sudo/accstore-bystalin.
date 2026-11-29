@@ -397,6 +397,7 @@ async function compress(file,maxs){
   });
 }
 function rid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+var MYA = [];
 async function vSell(v){
   if(!SESS || !ME){ v.innerHTML = '<p>'+t("need_login")+'</p><button class="btn p" data-act="auth" data-id="in">'+t("login")+'</button>'; return; }
   var ks = ME.kyc_status, s = '<h2>'+t("sell_t")+'</h2><div class="card"><h3>'+t("kyc_t")+'</h3>';
@@ -412,8 +413,8 @@ async function vSell(v){
       '<label><span>'+t("photos")+'</span><input id="lph" type="file" accept="image/*" multiple></label><div class="ph-row" id="phr"></div><label><span>'+t("vid_l")+'</span><input id="lvd" type="file" accept="video/*"></label><div class="vp" id="vpg" hidden><i></i></div><p class="note" id="vnote"></p><p class="err" id="lerr"></p><button class="btn p" type="submit">'+t("submit")+'</button></form></div>';
   }
   var mr = await sb.from("accounts").select("*").eq("seller_id",SESS.user.id).order("created_at",{ascending:false});
-  s += '<h2>'+t("my_list")+'</h2><div class="tw"><table><tr><th>ID</th><th>Rank</th><th>'+t("fp").split(",")[0]+'</th><th></th></tr>'+(mr.data||[]).map(function(a){ return '<tr><td>'+h(a.id)+'</td><td>'+h(a.rank)+'</td><td>'+fmt(a.price)+'</td><td><span class="chip '+(a.status==="sotuvda"?"ok":a.status==="rad"?"bad":"warn")+'">'+t("st_"+a.status)+'</span></td></tr>'; }).join("")+'</table></div>';
-  v.innerHTML = s; DRAFT = [];
+  s += '<h2>'+t("my_list")+'</h2><div class="tw"><table><tr><th>ID</th><th>Rank</th><th>'+t("fp").split(",")[0]+'</th><th></th><th></th></tr>'+(mr.data||[]).map(function(a){ return '<tr><td>'+h(a.id)+'</td><td>'+h(a.rank)+'</td><td>'+fmt(a.price)+'</td><td><span class="chip '+(a.status==="sotuvda"?"ok":a.status==="rad"?"bad":"warn")+'">'+t("st_"+a.status)+'</span></td><td>'+(["tekshiruvda","rad","sotuvda"].indexOf(a.status)>=0?'<button class="btn sm" type="button" data-act="sedit" data-id="'+h(a.id)+'">Tahrirlash</button> <button class="btn sm bad" type="button" data-act="sdel" data-id="'+h(a.id)+'">O\'chirish</button>':"")+'</td></tr>'; }).join("")+'</table></div>';
+  MYA = mr.data||[]; v.innerHTML = s; DRAFT = [];
   if($("kf")) $("kf").addEventListener("submit",async function(e){
     e.preventDefault(); var er = $("kerr"); er.textContent = "";
     try{
@@ -742,6 +743,13 @@ var ACT = {
     var r = await sb.auth.signInWithOAuth({provider:id,options:{redirectTo:location.origin+location.pathname}});
     if(r.error){ var m = /not enabled|Unsupported provider/i.test(r.error.message||"") ? m0 : r.error.message; toast(m); if(e2) e2.textContent = m; }
   },  "adel":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.rpc("delete_account",{p_id:id}); if(r.error){ toast(errMsg(r.error)); return; } ACCS = ACCS.filter(function(x){ return x.id!==id; }); toast(t("ok")); render(); },
+  "sedit":function(id){ var a = MYA.filter(function(x){ return x.id===id; })[0]; if(!a) return;
+    openDlg('<h3>'+h(a.id)+'</h3><form id="sef" class="fl" style="grid-template-columns:1fr"><label><span>'+t("rank")+'</span><select id="er">'+RANKS.map(function(r){ return '<option'+(r===a.rank?" selected":"")+'>'+r+'</option>'; }).join("")+'</select></label><label><span>'+t("lvl")+'</span><input id="el" type="number" min="1" max="100" required value="'+(+a.level||1)+'"></label><label><span>'+t("fskins")+'</span><input id="ek" type="number" min="0" max="5000" required value="'+(+a.skins||0)+'"></label><label><span>'+t("fmythic")+'</span><input id="em" type="number" min="0" max="2000" required value="'+(+a.mythic||0)+'"></label><label><span>'+t("fsc")+'</span><input id="esc" type="number" min="0" max="500" required value="'+(+a.supercars||0)+'"></label><label><span>'+t("fp")+'</span><input id="ep" type="number" min="10000" max="150000000" step="10000" required value="'+(+a.price||10000)+'"></label><label><span>'+t("fdesc")+'</span><textarea id="ed" maxlength="500" rows="3">'+h(a.description||"")+'</textarea></label><p class="err" id="eerr"></p><button class="btn p" type="submit">'+t("saved_btn")+'</button></form>');
+    $("sef").addEventListener("submit",async function(e){ e.preventDefault(); var pl = {rank:$("er").value,level:+$("el").value,skins:+$("ek").value,mythic:+$("em").value,supercars:+$("esc").value,price:+$("ep").value,description:$("ed").value.trim()};
+      var r = await sb.from("accounts").update(pl).eq("id",id).eq("seller_id",SESS.user.id);
+      if(r.error && /schema cache|column/i.test(r.error.message||"")){ delete pl.supercars; r = await sb.from("accounts").update(pl).eq("id",id).eq("seller_id",SESS.user.id); }
+      if(r.error){ $("eerr").textContent = errMsg(r.error); return; } closeDlg(); toast(t("saved")); render(); }); },
+  "sdel":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.rpc("seller_delete_account",{p_id:id}); if(r.error){ toast(/deal_active/.test(r.error.message||"")?"Bitim ketayotgan e'lonni o'chirib bo'lmaydi.":errMsg(r.error)); return; } toast(t("ok")); render(); },
   "qsearch":function(){ MK.n = 12; drawMarket(); },
   "more":function(){ MK.n += 12; drawMarket(); },
   "rmx":function(){ try{ sessionStorage.setItem("rmd","1"); }catch(e){} var r = $("remind"); if(r) r.remove(); },
