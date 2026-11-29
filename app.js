@@ -400,11 +400,18 @@ function rid(){ return Math.random().toString(36).slice(2,10)+Date.now().toStrin
 var MYA = [];
 async function vSell(v){
   if(!SESS || !ME){ v.innerHTML = '<p>'+t("need_login")+'</p><button class="btn p" data-act="auth" data-id="in">'+t("login")+'</button>'; return; }
-  var ks = ME.kyc_status, s = '<h2>'+t("sell_t")+'</h2><div class="card"><h3>'+t("kyc_t")+'</h3>';
-  if(ks==="tasdiq") s += '<p class="chip ok">'+t("kyc_ok")+'</p>';
-  else if(ks==="kutilmoqda") s += '<p class="chip warn">'+t("kyc_wait")+'</p>';
-  else s += (ks==="rad"?'<p class="err">Rad etildi. Ma\'lumotlarni tuzatib qayta yuboring.</p>':"")+
-    '<form id="kf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("fname")+'</span><input id="kn" required maxlength="80"></label><label><span>'+t("floc")+'</span><input id="kl" required maxlength="200"></label><label><span>'+t("fphone")+'</span><input id="kp" required pattern="\\+998[0-9 ]{9,13}" placeholder="+998 90 123 45 67"></label><label><span>'+t("fpass")+'</span><input id="kf1" type="file" accept="image/*" required></label><label style="flex-direction:row;gap:8px;align-items:flex-start"><input id="kc" type="checkbox" required style="margin-top:4px"><span>'+t("consent")+'</span></label><p class="err" id="kerr"></p><button class="btn p" type="submit">'+t("send_kyc")+'</button></form>';
+  var ks = ME.kyc_status, ed = !!ME.kyc_edit && (ks==="tasdiq"||ks==="kutilmoqda"), pre = ed && ME.kyc ? ME.kyc : null, locked = (ks==="tasdiq"||ks==="kutilmoqda") && !ed, KQ = null;
+  if(locked){ try{ var kq = await sb.from("kyc_edit_requests").select("*").eq("user_id",SESS.user.id).order("created_at",{ascending:false}).limit(1); KQ = kq.data && kq.data[0]; }catch(x){} }
+  var s = '<h2>'+t("sell_t")+'</h2><div class="card"><h3>'+t("kyc_t")+'</h3>';
+  if(locked){
+    s += (ks==="tasdiq"?'<p class="chip ok">'+t("kyc_ok")+'</p>':'<p class="chip warn">'+t("kyc_wait")+'</p>');
+    if(KQ && KQ.status==="kutilmoqda") s += '<p class="note">Tahrirlash arizangiz yuborilgan. Egadan javob kuting.</p>';
+    else s += (KQ && KQ.status==="rad"?'<p class="err">Oldingi ariza rad etildi.</p>':"")+'<button class="btn" type="button" data-act="kreq">HUJJATLARNI TAHRIRLASH</button>';
+  } else {
+    if(ed) s += '<p class="chip ok">Tahrirlashga ruxsat berildi. Ma\'lumotlarni o\'zgartirib qayta yuboring.</p>';
+    else if(ks==="rad") s += '<p class="err">Rad etildi. Ma\'lumotlarni tuzatib qayta yuboring.</p>';
+    s += '<form id="kf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("fname")+'</span><input id="kn" required maxlength="80" value="'+h(pre?pre.name:"")+'"></label><label><span>'+t("floc")+'</span><input id="kl" required maxlength="200" value="'+h(pre?pre.loc:"")+'"></label><label><span>'+t("fphone")+'</span><input id="kp" required pattern="\\+998[0-9 ]{9,13}" placeholder="+998 90 123 45 67" value="'+h(pre?(ME.phone||""):"")+'"></label><label><span>'+t("fpass")+(pre?' (o\'zgartirmasangiz eskisi qoladi)':'')+'</span><input id="kf1" type="file" accept="image/*"'+(pre?"":" required")+'></label><label style="flex-direction:row;gap:8px;align-items:flex-start"><input id="kc" type="checkbox" required style="margin-top:4px"><span>'+t("consent")+'</span></label><p class="err" id="kerr"></p><button class="btn p" type="submit">'+t("send_kyc")+'</button></form>';
+  }
   s += '</div>';
   if(ks==="kutilmoqda" || ks==="tasdiq"){
     s += '<div class="card" style="margin-top:12px"><h3>'+t("list_t")+'</h3><form id="lf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("rank")+'</span><select id="lr">'+RANKS.map(function(r){ return '<option>'+r+'</option>'; }).join("")+'</select></label>'+
@@ -418,8 +425,8 @@ async function vSell(v){
   if($("kf")) $("kf").addEventListener("submit",async function(e){
     e.preventDefault(); var er = $("kerr"); er.textContent = "";
     try{
-      var f = $("kf1").files[0], b = await compress(f), path = SESS.user.id+"/passport-"+rid()+".jpg";
-      var up = await sb.storage.from("kyc").upload(path,b,{contentType:"image/jpeg"}); if(up.error) throw up.error;
+      var f = $("kf1").files[0], path = pre && pre.passport;
+      if(f || !path){ var b = await compress(f); path = SESS.user.id+"/passport-"+rid()+".jpg"; var up = await sb.storage.from("kyc").upload(path,b,{contentType:"image/jpeg"}); if(up.error) throw up.error; }
       var r = await sb.from("profiles").update({phone:$("kp").value.trim(),kyc:{name:$("kn").value.trim(),loc:$("kl").value.trim(),passport:path,consent:true,ts:Date.now()},kyc_status:"kutilmoqda"}).eq("id",SESS.user.id);
       if(r.error) throw r.error; await loadMe(); toast(t("ok")); render();
     }catch(x){ er.textContent = errMsg(x); }
@@ -653,12 +660,19 @@ var AT = "dash";
 async function vAdmin(v){
   if(!SESS){ v.innerHTML = '<p>Admin paneli faqat administratorlar uchun. Avval kiring.</p><button class="btn p" data-act="auth" data-id="in">'+t("login")+'</button>'; return; }
   if(!isStaff()){ v.innerHTML = '<p>Bu bo\'lim faqat administratorlar uchun.</p>'; return; }
-  var tabs = [["dash","Umumiy",true],["users","Foydalanuvchilar",perm("ban")||perm("pay")],["list","E'lonlar",perm("ban")],["pay","To'lovlar va bitimlar",perm("pay")],["ads","Reklama (TOP)",perm("ads")],["chat","Chat",true],["partners","Hamkorlar",isOwner()],["team","Adminlar va huquqlar",isOwner()||perm("audit")],["set","Sozlamalar",isOwner()],["log","Jurnal",isOwner()]].filter(function(x){ return x[2]; });
+  var tabs = [["dash","Umumiy",true],["users","Foydalanuvchilar",perm("ban")||perm("pay")],["list","E'lonlar",perm("ban")],["pay","To'lovlar va bitimlar",perm("pay")],["ads","Reklama (TOP)",perm("ads")],["chat","Chat",true],["req","Arizalar",perm("ban")],["partners","Hamkorlar",isOwner()],["team","Adminlar va huquqlar",isOwner()||perm("audit")],["set","Sozlamalar",isOwner()],["log","Jurnal",isOwner()]].filter(function(x){ return x[2]; });
   if(!tabs.some(function(x){ return x[0]===AT; })) AT = "dash";
   v.innerHTML = '<h2>'+(isOwner()?"EGA paneli":"Admin paneli")+'</h2><div class="row">'+tabs.map(function(x){ return '<button class="btn sm '+(AT===x[0]?"p":"")+'" data-act="at" data-id="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div><div id="ab"></div>';
   var b = $("ab");
   if(AT==="dash") await aDash(b); else if(AT==="users") await aUsers(b); else if(AT==="list") await aList(b); else if(AT==="pay") await aPay(b); else if(AT==="ads") await aAds(b);
-  else if(AT==="chat") await vChat(b); else if(AT==="partners") await aPartners(b); else if(AT==="team") await aTeam(b); else if(AT==="set") aSet(b); else if(AT==="log") await aLog(b);
+  else if(AT==="chat") await vChat(b); else if(AT==="req") await aReq(b); else if(AT==="partners") await aPartners(b); else if(AT==="team") await aTeam(b); else if(AT==="set") aSet(b); else if(AT==="log") await aLog(b);
+}
+async function aReq(b){
+  var r = await sb.from("kyc_edit_requests").select("*").order("created_at",{ascending:false}).limit(200);
+  if(r.error){ b.innerHTML = '<p class="err">'+h(errMsg(r.error))+' (v8.sql ni Run qiling)</p>'; return; }
+  var R = r.data||[], ids = R.map(function(x){ return x.user_id; }), pr = ids.length ? await sb.from("profiles").select("id,name,email,kyc").in("id",ids) : {data:[]}, P = {};
+  (pr.data||[]).forEach(function(p){ P[p.id] = p; });
+  b.innerHTML = '<h3>Hujjatni tahrirlash arizalari</h3>'+(R.length?'<div class="tw"><table><tr><th>Foydalanuvchi</th><th>Sabab</th><th>Sana</th><th>Holat</th><th></th></tr>'+R.map(function(x){ var p = P[x.user_id]||{}; return '<tr><td>'+h(p.name||"")+'<br><small>'+h(p.email||"")+'</small></td><td>'+h(x.reason)+'</td><td>'+h(new Date(x.created_at).toLocaleString())+'</td><td><span class="chip '+(x.status==="ruxsat"?"ok":x.status==="rad"?"bad":"warn")+'">'+h(x.status)+'</span></td><td>'+(x.status==="kutilmoqda"?'<button class="btn sm ok" type="button" data-act="kreq-ok" data-id="'+x.id+'">Ruxsat berish</button> <button class="btn sm bad" type="button" data-act="kreq-no" data-id="'+x.id+'">Rad etish</button>':"")+'</td></tr>'; }).join("")+'</table></div>':'<p class="note">Hozircha ariza yo\'q.</p>');
 }
 async function cnt(tbl,f){ var q = sb.from(tbl).select("id",{count:"exact",head:true}); if(f) q = f(q); var r = await q; return r.count||0; }
 async function aDash(b){
@@ -750,6 +764,13 @@ var ACT = {
       if(r.error && /schema cache|column/i.test(r.error.message||"")){ delete pl.supercars; r = await sb.from("accounts").update(pl).eq("id",id).eq("seller_id",SESS.user.id); }
       if(r.error){ $("eerr").textContent = errMsg(r.error); return; } closeDlg(); toast(t("saved")); render(); }); },
   "sdel":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.rpc("seller_delete_account",{p_id:id}); if(r.error){ toast(/deal_active/.test(r.error.message||"")?"Bitim ketayotgan e'lonni o'chirib bo'lmaydi.":errMsg(r.error)); return; } toast(t("ok")); render(); },
+  "kreq":function(){ openDlg('<h3>HUJJATLARNI TAHRIRLASH</h3><form id="krf" class="fl" style="grid-template-columns:1fr"><label><span>Nima uchun tahrirlamoqchisiz? (50 ta belgigacha)</span><input id="krr" maxlength="50" required autocomplete="off"></label><p class="note" id="krc">0/50</p><p class="err" id="krerr"></p><button class="btn p" type="submit">Arizani yuborish</button></form>');
+    $("krr").oninput = function(){ $("krc").textContent = this.value.length+"/50"; };
+    $("krf").addEventListener("submit",async function(e){ e.preventDefault(); var v = $("krr").value.trim(); if(!v) return;
+      var r = await sb.from("kyc_edit_requests").insert({user_id:SESS.user.id,reason:v.slice(0,50)});
+      if(r.error){ $("krerr").textContent = /duplicate|unique/i.test(r.error.message||"")?"Ariza allaqachon yuborilgan.":errMsg(r.error); return; } closeDlg(); toast("Ariza yuborildi"); render(); }); },
+  "kreq-ok":async function(id){ var r = await sb.rpc("decide_kyc_edit",{p_id:id,p_ok:true}); if(r.error){ toast(errMsg(r.error)); return; } toast(t("ok")); render(); },
+  "kreq-no":async function(id){ var r = await sb.rpc("decide_kyc_edit",{p_id:id,p_ok:false}); if(r.error){ toast(errMsg(r.error)); return; } toast(t("ok")); render(); },
   "qsearch":function(){ MK.n = 12; drawMarket(); },
   "more":function(){ MK.n += 12; drawMarket(); },
   "rmx":function(){ try{ sessionStorage.setItem("rmd","1"); }catch(e){} var r = $("remind"); if(r) r.remove(); },
