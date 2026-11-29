@@ -323,19 +323,25 @@ async function vMarket(v){
   $("mr").onchange = function(){ MK.rk = this.value; drawMarket(); };
   $("mp").oninput = function(){ MK.pr = +this.value; drawMarket(); };
   $("ms").onchange = function(){ MK.so = this.value; drawMarket(); };
+  try{ await sb.rpc("expire_deals"); }catch(x){}
   var r = await sb.from("accounts").select("*").eq("status","sotuvda").order("created_at",{ascending:false}).limit(500);
   ACCS = r.data || [];
   await loadPartners(); await names(ACCS.map(function(x){ return x.seller_id; })); drawMarket();
 }
 
 /* ---------- buy / pay ---------- */
+function resv(d){ return d.status==="kutilmoqda" && d.paid_n===0 && d.created_at; }
+function cdTxt(ms){ if(ms<0) ms = 0; var m = Math.floor(ms/60000), s = Math.floor(ms/1000)%60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
+function cdBox(d){ var end = new Date(d.created_at).getTime()+3600000; return '<div class="cdb"><p class="note">Diqqat: 1 soat ichida to\'lov qilmasangiz, akkaunt bozorga qaytariladi.</p><div class="cdt num" data-end="'+end+'">'+cdTxt(end-Date.now())+'</div></div>'; }
+var CDT = null;
+function cdStart(){ if(CDT) return; CDT = setInterval(function(){ var els = document.querySelectorAll(".cdt"); if(!els.length) return; var over = false; els.forEach(function(e){ var left = +e.dataset.end-Date.now(); e.textContent = cdTxt(left); if(left<=0) over = true; }); if(over){ clearInterval(CDT); CDT = null; try{ closeDlg(); }catch(x){} setTimeout(function(){ render(); },800); } },1000); }
 var BUY = {a:null,mode:"full",term:60};
 function buyDlg(){
   var a = BUY.a, n = BUY.mode==="inst" ? Math.ceil(BUY.term/10) : 1, tot = BUY.mode==="inst" ? Math.ceil(a.price*(1+ST.markup/100)) : a.price, each = Math.ceil(tot/n);
   var s = '<h3>'+h(a.id)+' · '+h(a.rank)+'</h3><div class="row"><button type="button" class="btn '+(BUY.mode==="full"?"p":"")+'" data-act="bm" data-id="full">'+t("full")+'</button><button type="button" class="btn '+(BUY.mode==="inst"?"p":"")+'" data-act="bm" data-id="inst">'+t("inst")+'</button></div>';
   if(BUY.mode==="inst") s += '<label><span>'+t("term")+' ('+t("days")+', 10–365)</span><input id="bt" type="number" inputmode="numeric" min="10" max="365" step="1" value="'+BUY.term+'"></label><p>'+t("markup")+': '+ST.markup+'% · '+n+' '+t("payn")+'</p>';
   s += '<p>'+t("total")+': <b>'+fmt(tot)+'</b> ≈ '+usd(tot)+'</p>'+(BUY.mode==="inst"?'<p class="price">'+fmt(each)+' <span class="usd">≈ '+usd(each)+'</span></p>':"")+
-    '<p class="note">'+t("rule")+'</p><p class="note">'+t("chek")+' @owner_accSTORE</p><button class="btn p" type="button" data-act="bgo">'+t("buy")+'</button>';
+    '<p class="note"><b>Sotib olish bosilgach akkaunt sizga 1 soatga band qilinadi. 1 soat ichida to\'lov qilmasangiz, akkaunt bozorga qaytariladi.</b></p><p class="note">'+t("rule")+'</p><p class="note">'+t("chek")+' @owner_accSTORE</p><button class="btn p" type="button" data-act="bgo">'+t("buy")+'</button>';
   openDlg(s);
   var bt = $("bt"); if(bt) bt.onchange = function(){ var v = Math.round(+this.value)||60; BUY.term = Math.max(10,Math.min(365,v)); buyDlg(); };
 }
@@ -344,18 +350,19 @@ function payDlg(){
   var d = PAY.deal, n = d.n, each = Math.ceil(d.total/n), amt = d.paid_n===n-1 ? d.total-each*(n-1) : each;
   var cards = ST.cards||[], isU = PAY.method==="usdt", c = cards.filter(function(x){ return x.k===PAY.method; })[0] || cards[0];
   var tabs = cards.map(function(x){ return '<button type="button" class="btn '+(PAY.method===x.k?"p":"")+'" data-act="pm" data-id="'+h(x.k)+'">'+h(x.name)+'</button>'; }).join(" ")+(ST.usdt?' <button type="button" class="btn '+(isU?"p":"")+'" data-act="pm" data-id="usdt">USDT</button>':"");
-  var s = '<h3>'+t("pay_title")+': '+h(d.id)+'</h3><div class="row">'+tabs+'</div><p class="price">'+fmt(amt)+' <span class="usd">≈ '+usd(amt)+'</span></p>';
+  var s = '<h3>'+t("pay_title")+': '+h(d.id)+'</h3><div class="row">'+tabs+'</div><p class="price">'+fmt(amt)+' <span class="usd">≈ '+usd(amt)+'</span></p>'+(resv(d)?cdBox(d):"");
   if(isU){
     var ua = (Math.ceil(amt/ST.rate*100)/100).toFixed(2);
     s += '<p>'+ua+' USDT ('+h(ST.net||"TRC20")+')</p><div class="num">'+h(ST.usdt)+'</div><label><span>'+t("txid")+'</span><input id="tx" maxlength="100" autocomplete="off"></label><p class="err" id="perr"></p><div class="card" style="border-color:#FFB43A"><p><b>'+t("chek_req")+'</b></p><p><a class="btn sm p" target="_blank" rel="noopener" href="https://t.me/owner_accSTORE?text='+encodeURIComponent(d.id+" · USDT")+'">'+t("chek_btn")+'</a></p><label style="flex-direction:row;gap:8px;align-items:flex-start"><input type="checkbox" id="chk" style="margin-top:4px"><span>'+t("chek_chk")+'</span></label></div><button class="btn p" type="button" data-act="pgo">'+t("usdt_send")+'</button>';
   }else if(c){
     s += '<p>'+t("pay_card")+':</p><div class="num">'+h(c.num)+'</div><div class="row"><button class="btn sm" type="button" data-act="pcopy" data-id="'+h(c.num)+'">'+t("copy")+'</button></div><p class="note">'+t("pay_note")+' ('+h(d.id)+')</p><div class="card" style="border-color:#FFB43A"><p><b>'+t("chek_req")+'</b></p><p><a class="btn sm p" target="_blank" rel="noopener" href="https://t.me/owner_accSTORE?text='+encodeURIComponent(d.id+" · "+fmt(amt)+" UZS")+'">'+t("chek_btn")+'</a></p><label style="flex-direction:row;gap:8px;align-items:flex-start"><input type="checkbox" id="chk" style="margin-top:4px"><span>'+t("chek_chk")+'</span></label></div><p class="err" id="perr"></p><button class="btn p" type="button" data-act="pgo">'+t("pay_done")+'</button>';
   }
-  openDlg(s);
+  openDlg(s); if(resv(d)) cdStart();
 }
 
 /* ---------- deals ---------- */
 async function vDeals(v){
+  try{ await sb.rpc("expire_deals"); }catch(x){}
   if(!SESS){ v.innerHTML = '<p>'+t("need_login")+'</p><button class="btn p" data-act="auth" data-id="in">'+t("login")+'</button>'; return; }
   var r = await sb.from("deals").select("*, accounts(id,rank,seller_id)").order("created_at",{ascending:false});
   var all = r.data || [], mine = all.filter(function(d){ return d.buyer_id===SESS.user.id; }), sold = all.filter(function(d){ return d.buyer_id!==SESS.user.id; });
@@ -368,11 +375,11 @@ async function vDeals(v){
     return '<div class="card"><div class="chips"><span class="chip">'+h(d.id)+'</span><span class="chip">'+h(d.accounts?d.accounts.id:d.account_id)+'</span><span class="chip '+(d.status==="yakunlangan"?"ok":d.status==="chiqarilgan"?"bad":"warn")+'">'+h(STL[d.status]||d.status)+'</span></div>'+
       '<p>'+t("paid")+': '+d.paid_n+'/'+d.n+' · '+t("total")+': '+fmt(d.total)+' ≈ '+usd(d.total)+'</p>'+
       (can?'<p>'+t("next")+': '+due.toLocaleDateString()+(late>0?' <span class="chip bad">'+late+' kun kechikdi</span>':"")+'</p>':"")+
-      (pend[d.id]?'<p class="chip warn">'+t("pending")+'</p>':(can?'<button class="btn p" data-act="pay" data-id="'+h(d.id)+'">'+t("pay_title")+'</button>':""))+'</div>';
+      (resv(d)&&!pend[d.id]&&d.buyer_id===SESS.user.id?cdBox(d):"")+(pend[d.id]?'<p class="chip warn">'+t("pending")+'</p>':(can?'<button class="btn p" data-act="pay" data-id="'+h(d.id)+'">'+t("pay_title")+'</button>':""))+'</div>';
   };
   v.innerHTML = '<h2>'+t("deals_t")+'</h2>'+(mine.length?'<div class="grid">'+mine.map(row).join("")+'</div>':'<p class="note">'+t("no_deals")+'</p>')+
     (sold.length?'<h2>Mening akkauntlarim bo\'yicha bitimlar</h2><div class="grid">'+sold.map(row).join("")+'</div>':"")+'<p class="note">'+t("rule")+'</p>';
-  window.__deals = all;
+  window.__deals = all; cdStart();
 }
 
 /* ---------- sell ---------- */
@@ -791,7 +798,7 @@ var ACT = {
   "gal":function(id,el){ var i = $("ph-"+id); if(i) i.src = el.getAttribute("data-u"); },
   "buy":async function(id){ if(await needLogin()) return; var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(!a) return; if(SESS.user.id===a.seller_id){ toast(t("own")); return; } BUY = {a:a,mode:"full",term:60}; buyDlg(); },
   "bm":function(id){ BUY.mode = id; buyDlg(); },
-  "bgo":async function(){ var r = await sb.rpc("create_deal",{p_acc:BUY.a.id,p_mode:BUY.mode,p_term:BUY.mode==="inst"?BUY.term:0}); if(r.error){ toast(errMsg(r.error)); return; } closeDlg(); toast(t("ok")); location.hash = "#/deals"; },
+  "bgo":async function(){ var r = await sb.rpc("create_deal",{p_acc:BUY.a.id,p_mode:BUY.mode,p_term:BUY.mode==="inst"?BUY.term:0}); if(r.error){ toast(errMsg(r.error)); return; } closeDlg(); toast(t("ok")); location.hash = "#/deals"; if(CDT===null) cdStart(); },
   "ask":async function(id){ if(await needLogin()) return; var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(!a) return; if(a.seller_id===SESS.user.id){ toast(t("own")); return; } CH.cur = "dm:"+id+":"+SESS.user.id; location.hash = "#/chat"; if(route==="chat") render(); },
   "chat-pt":async function(id){ if(await needLogin()) return; if(id===SESS.user.id){ toast(t("own")); return; } CH.cur = "pt:"+id+":"+SESS.user.id; location.hash = "#/chat"; },
   "th":function(id){ CH.cur = id; CH.open = true; var w = $("tgw"); if(w) w.classList.add("open"); chatRefresh(true); },
