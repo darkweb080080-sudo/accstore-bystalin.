@@ -297,10 +297,10 @@ function accCard(a){
   var ph = a.photos||[], p0 = ph[0] ? '<img class="ph" id="ph-'+h(a.id)+'" loading="lazy" alt="PUBG akkaunt '+h(a.id)+'" src="'+h(ph[0])+'">' : "";
   var gal = ph.length>1 ? '<div class="gal">'+ph.slice(0,5).map(function(u){ return '<img loading="lazy" decoding="async" alt="" data-act="gal" data-id="'+h(a.id)+'" data-u="'+h(u)+'" src="'+h(u)+'">'; }).join("")+'</div>' : "";
   var pt = PT[a.seller_id] ? '<p><a href="#@'+h(PT[a.seller_id].nick)+'">@'+h(PT[a.seller_id].nick)+'</a> <span class="chip ok">'+t("pt_ver")+'</span></p>' : '<p class="note">'+av(a.seller_id)+(NAMES[a.seller_id]?h(NAMES[a.seller_id])+" · ":"")+t("verified")+'</p>';
-  return '<div class="card">'+p0+gal+(a.video?'<video class="avd" controls preload="none" playsinline src="'+h(a.video)+'"></video>':"")+'<div class="chips"><span class="chip">'+h(a.id)+'</span><span class="chip">'+h(a.rank)+'</span>'+(a.top?'<span class="chip warn">TOP</span>':"")+'</div>'+
+  return '<div class="card">'+p0+gal+(a.video?'<video class="avd" controls preload="none" playsinline src="'+h(a.video)+'"></video>':"")+'<div class="chips"><span class="chip">'+h(a.id)+'</span><span class="chip">'+h(a.rank)+'</span>'+(a.top?'<span class="chip warn">TOP</span>':"")+(a.status==="bitimda"?'<span class="chip bad">Bron qilingan</span>':"")+'</div>'+
     '<p class="spec">'+t("lvl")+' '+num(a.level)+' · '+t("skins")+' '+num(a.skins)+' · '+t("mythic")+' '+num(a.mythic)+' · '+t("supercar")+' '+num(a.supercars||0)+'</p>'+(a.description?'<p>'+h(a.description)+'</p>':"")+pt+
     '<div class="price num">'+fmt(a.price)+' <span class="usd">≈ '+usd(a.price)+'</span></div>'+
-    '<div class="row"><button class="btn p" type="button" data-act="buy" data-id="'+h(a.id)+'">'+t("buy")+'</button> <button class="btn" type="button" data-act="ask" data-id="'+h(a.id)+'">'+t("ask")+'</button>'+(canDel()?' <button class="btn bad" type="button" data-act="adel" data-id="'+h(a.id)+'">'+t("del")+'</button>':"")+'</div></div>';
+    '<div class="row">'+(a.status==="bitimda"?'<button class="btn" type="button" disabled>Bron qilingan</button>':'<button class="btn p" type="button" data-act="buy" data-id="'+h(a.id)+'">'+t("buy")+'</button>')+' <button class="btn" type="button" data-act="ask" data-id="'+h(a.id)+'">'+t("ask")+'</button>'+(canDel()?' <button class="btn bad" type="button" data-act="adel" data-id="'+h(a.id)+'">'+t("del")+'</button>':"")+'</div></div>';
 }
 function h1x(s){ var p = String(s).split(/,\s*/); return p.length>1 ? '<span class="w1">'+h(p[0])+',</span> <span class="w2">'+h(p.slice(1).join(", "))+'</span>' : h(s); }
 function drawMarket(){
@@ -324,8 +324,8 @@ async function vMarket(v){
   $("mp").oninput = function(){ MK.pr = +this.value; drawMarket(); };
   $("ms").onchange = function(){ MK.so = this.value; drawMarket(); };
   try{ await sb.rpc("expire_deals"); }catch(x){}
-  var r = await sb.from("accounts").select("*").eq("status","sotuvda").order("created_at",{ascending:false}).limit(500);
-  ACCS = r.data || [];
+  var r = await sb.from("accounts").select("*").in("status",["sotuvda","bitimda"]).order("created_at",{ascending:false}).limit(500);
+  ACCS = (r.data || []).filter(function(a){ return a.status==="sotuvda" || (a.reserved_until && new Date(a.reserved_until).getTime()>Date.now()); });
   await loadPartners(); await names(ACCS.map(function(x){ return x.seller_id; })); drawMarket();
 }
 
