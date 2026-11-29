@@ -331,13 +331,13 @@ async function vMarket(v){
 /* ---------- buy / pay ---------- */
 var BUY = {a:null,mode:"full",term:60};
 function buyDlg(){
-  var a = BUY.a, n = BUY.mode==="inst" ? BUY.term/10 : 1, tot = BUY.mode==="inst" ? Math.ceil(a.price*(1+ST.markup/100)) : a.price, each = Math.ceil(tot/n);
+  var a = BUY.a, n = BUY.mode==="inst" ? Math.ceil(BUY.term/10) : 1, tot = BUY.mode==="inst" ? Math.ceil(a.price*(1+ST.markup/100)) : a.price, each = Math.ceil(tot/n);
   var s = '<h3>'+h(a.id)+' · '+h(a.rank)+'</h3><div class="row"><button type="button" class="btn '+(BUY.mode==="full"?"p":"")+'" data-act="bm" data-id="full">'+t("full")+'</button><button type="button" class="btn '+(BUY.mode==="inst"?"p":"")+'" data-act="bm" data-id="inst">'+t("inst")+'</button></div>';
-  if(BUY.mode==="inst") s += '<label><span>'+t("term")+'</span><select id="bt">'+[30,60,90,120].map(function(d){ return '<option value="'+d+'"'+(d===BUY.term?" selected":"")+'>'+d+' '+t("days")+'</option>'; }).join("")+'</select></label><p>'+t("markup")+': '+ST.markup+'% · '+n+' '+t("payn")+'</p>';
+  if(BUY.mode==="inst") s += '<label><span>'+t("term")+' ('+t("days")+', 10–365)</span><input id="bt" type="number" inputmode="numeric" min="10" max="365" step="1" value="'+BUY.term+'"></label><p>'+t("markup")+': '+ST.markup+'% · '+n+' '+t("payn")+'</p>';
   s += '<p>'+t("total")+': <b>'+fmt(tot)+'</b> ≈ '+usd(tot)+'</p>'+(BUY.mode==="inst"?'<p class="price">'+fmt(each)+' <span class="usd">≈ '+usd(each)+'</span></p>':"")+
     '<p class="note">'+t("rule")+'</p><p class="note">'+t("chek")+' @owner_accSTORE</p><button class="btn p" type="button" data-act="bgo">'+t("buy")+'</button>';
   openDlg(s);
-  var bt = $("bt"); if(bt) bt.onchange = function(){ BUY.term = +this.value; buyDlg(); };
+  var bt = $("bt"); if(bt) bt.onchange = function(){ var v = Math.round(+this.value)||60; BUY.term = Math.max(10,Math.min(365,v)); buyDlg(); };
 }
 var PAY = {deal:null,method:"uz"};
 function payDlg(){
