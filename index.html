@@ -415,6 +415,17 @@ html:not([data-theme=light]):not(.has-img) #bg{background:linear-gradient(180deg
 @media(min-width:700px) and (max-width:1000px){.w{max-width:100%}.fl.h{margin-left:0;margin-right:0}}
 .qbtn .ic{color:#fff!important;filter:none!important}
 #list{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))!important;align-items:start}
+
+/* v11: telefon (iOS) barqarorligi */
+dialog{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+dialog input,dialog select{font-size:16px}
+@media(max-width:800px){
+html:not([data-theme=light]):not(.has-img) #bg{background-image:linear-gradient(180deg,rgba(3,6,18,.3),rgba(3,6,18,.55) 45%,rgba(3,6,18,.85)),url(img/bg-m.jpg)}
+.fl.h,#list .card{clip-path:none!important}
+#list .card,.card{box-shadow:none!important}
+.btn.p,button.btn.p,nav.m a.on,.avc,#themeBtn{box-shadow:none!important}
+.ic{filter:none!important}
+}
 </style>
 </head>
 <body>

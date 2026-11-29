@@ -734,8 +734,14 @@ var ACT = {
   "auth-sw":function(id){ authDlg(id); },
   "forgot":async function(){ var em = ($("ae")&&$("ae").value.trim()) || prompt(t("email")); if(!em) return; var r = await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}); if(r.error){ toast(r.error.message); return; } resetDlg(em); },
   "av-rm":async function(){ var r = await sb.from("profiles").update({avatar:null}).eq("id",SESS.user.id); if(r.error){ toast(errMsg(r.error)); return; } await loadMe(); render(); },
-  "oauth":async function(id){ var r = await sb.auth.signInWithOAuth({provider:id,options:{redirectTo:location.origin+location.pathname}}); if(r.error){ var m = /not enabled|Unsupported provider/i.test(r.error.message||"") ? t("prov_off") : r.error.message; toast(m); var e2 = $("aerr"); if(e2) e2.textContent = m; } },
-  "adel":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.rpc("delete_account",{p_id:id}); if(r.error){ toast(errMsg(r.error)); return; } ACCS = ACCS.filter(function(x){ return x.id!==id; }); toast(t("ok")); render(); },
+  "oauth":async function(id){
+    var m0 = t("prov_off"), e2 = $("aerr"), ua = navigator.userAgent||"";
+    if(/Telegram|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua) && id!=="facebook"){ var mm = "Telegram/Instagram ichidagi brauzerda Google kirishi ishlamaydi. Saytni Safari yoki Chrome'da oching (⋯ → Brauzerda ochish)."; toast(mm); if(e2) e2.textContent = mm; return; }
+    var cfg = null; try{ var rr = await fetch(SB_URL+"/auth/v1/settings",{headers:{apikey:SB_KEY}}); cfg = await rr.json(); }catch(x){}
+    if(cfg && cfg.external && cfg.external[id]===false){ toast(m0); if(e2) e2.textContent = m0; return; }
+    var r = await sb.auth.signInWithOAuth({provider:id,options:{redirectTo:location.origin+location.pathname}});
+    if(r.error){ var m = /not enabled|Unsupported provider/i.test(r.error.message||"") ? m0 : r.error.message; toast(m); if(e2) e2.textContent = m; }
+  },  "adel":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.rpc("delete_account",{p_id:id}); if(r.error){ toast(errMsg(r.error)); return; } ACCS = ACCS.filter(function(x){ return x.id!==id; }); toast(t("ok")); render(); },
   "qsearch":function(){ MK.n = 12; drawMarket(); },
   "more":function(){ MK.n += 12; drawMarket(); },
   "rmx":function(){ try{ sessionStorage.setItem("rmd","1"); }catch(e){} var r = $("remind"); if(r) r.remove(); },
