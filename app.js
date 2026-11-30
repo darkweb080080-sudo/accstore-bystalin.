@@ -256,7 +256,7 @@ function authHTML(mode){
     '<label><span>'+t("password")+'</span><input id="ap" type="password" minlength="6" required autocomplete="'+(mode==="up"?"new-password":"current-password")+'"></label>'+
     (mode==="up"?'<label><span>'+t("pw2")+'</span><input id="ap2" type="password" minlength="6" required autocomplete="new-password"></label>':'')+
     '<p class="err" id="aerr"></p><button class="btn p wide" type="submit">'+(mode==="up"?t("signup"):t("login"))+'</button></form>'+
-    '<div class="or"><span>'+t("or")+'</span></div><div class="prov"><button class="btn" type="button" data-act="oauth" data-id="google">'+ICO.google+' Google</button><button class="btn" type="button" data-act="oauth" data-id="facebook">'+ICO.facebook+' Facebook</button><button class="btn" type="button" data-act="oauth" data-id="apple">'+ICO.apple+' iCloud</button></div>'+
+    '<div class="or"><span>'+t("or")+'</span></div><div class="prov"><button class="btn" type="button" data-act="oauth" data-id="google">'+ICO.google+' Google</button><button class="btn" type="button" data-act="oauth" data-id="facebook">'+ICO.facebook+' Facebook</button><button class="btn" type="button" data-act="oauth" data-id="apple">'+ICO.apple+' iCloud</button><button class="btn" type="button" data-act="tglogin">📱 Telefon (Telegram)</button></div>'+
     '<p class="note c"><a href="#" data-act="auth-sw" data-id="'+(mode==="up"?"in":"up")+'">'+(mode==="up"?t("login"):t("signup"))+'</a>'+(mode==="in"?' · <a href="#" data-act="forgot">'+t("forgot")+'</a>':"")+'</p>';
 }
 function authBind(mode){
@@ -417,12 +417,12 @@ async function vSell(v){
   } else {
     if(ed) s += '<p class="chip ok">Tahrirlashga ruxsat berildi. Ma\'lumotlarni o\'zgartirib qayta yuboring.</p>';
     else if(ks==="rad") s += '<p class="err">Rad etildi. Ma\'lumotlarni tuzatib qayta yuboring.</p>';
-    s += '<form id="kf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("fname")+'</span><input id="kn" required maxlength="80" value="'+h(pre?pre.name:"")+'"></label><label><span>'+t("floc")+'</span><input id="kl" required maxlength="200" value="'+h(pre?pre.loc:"")+'"></label><label><span>'+t("fphone")+'</span><input id="kp" required pattern="\\+998[0-9 ]{9,13}" placeholder="+998 90 123 45 67" value="'+h(pre?(ME.phone||""):"")+'"></label><label><span>'+t("fpass")+(pre?' (o\'zgartirmasangiz eskisi qoladi)':'')+'</span><input id="kf1" type="file" accept="image/*"'+(pre?"":" required")+'></label><label style="flex-direction:row;gap:8px;align-items:flex-start"><input id="kc" type="checkbox" required style="margin-top:4px"><span>'+t("consent")+'</span></label><p class="err" id="kerr"></p><button class="btn p" type="submit">'+t("send_kyc")+'</button></form>';
+    var pv = ME.phone_verified || ME.role==="owner";
+    if(!pv) s += '<p class="note">Hujjat qo\'shish uchun avval telefon raqamingizni Telegram orqali tasdiqlang.</p><button class="btn p" type="button" data-act="tgv-open">Telefon raqamni tasdiqlash</button>';
+    else s += '<form id="kf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("fname")+'</span><input id="kn" required maxlength="80" value="'+h(pre?pre.name:"")+'"></label><label><span>'+t("floc")+'</span><input id="kl" required maxlength="200" value="'+h(pre?pre.loc:"")+'"></label><label><span>'+t("fphone")+'</span><input id="kp" required '+(ME.tg_phone?'readonly':'pattern="\\+998[0-9 ]{9,13}"')+' placeholder="+998 90 123 45 67" value="'+h(ME.tg_phone||(pre?(ME.phone||""):""))+'"></label><label><span>'+t("fpass")+(pre?' (o\'zgartirmasangiz eskisi qoladi)':'')+'</span><input id="kf1" type="file" accept="image/*"'+(pre?"":" required")+'></label><label style="flex-direction:row;gap:8px;align-items:flex-start"><input id="kc" type="checkbox" required style="margin-top:4px"><span>'+t("consent")+'</span></label><p class="err" id="kerr"></p><button class="btn p" type="submit">'+t("send_kyc")+'</button></form>';
   }
   s += '</div>';
-  if((ks==="kutilmoqda" || ks==="tasdiq") && ME.role!=="owner" && !ME.phone_verified){
-    s += '<div class="card" style="margin-top:12px"><h3>'+t("list_t")+'</h3><p class="note">E\'lon qo\'yish uchun telefon raqamingizni Telegram orqali tasdiqlang.</p><button class="btn p" type="button" data-act="tgv-open">Telefon raqamni tasdiqlash</button></div>';
-  } else if(ks==="kutilmoqda" || ks==="tasdiq"){
+  if(ks==="kutilmoqda" || ks==="tasdiq"){
     s += '<div class="card" style="margin-top:12px"><h3>'+t("list_t")+'</h3><form id="lf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("rank")+'</span><select id="lr">'+RANKS.map(function(r){ return '<option>'+r+'</option>'; }).join("")+'</select></label>'+
       '<label><span>'+t("lvl")+'</span><input id="ll" type="number" min="1" max="100" required></label><label><span>'+t("fskins")+'</span><input id="lk" type="number" min="0" max="5000" required></label><label><span>'+t("fmythic")+'</span><input id="lm" type="number" min="0" max="2000" required></label><label><span>'+t("fsc")+'</span><input id="lsc" type="number" min="0" max="500" value="0" required></label>'+
       '<label><span>'+t("fp")+'</span><input id="lp" type="number" min="10000" max="150000000" step="10000" required><b id="lpu"></b></label><label><span>'+t("fdesc")+'</span><textarea id="ld" maxlength="500" rows="3"></textarea></label>'+
@@ -472,7 +472,7 @@ async function vProfile(v){
   v.innerHTML = '<h2>'+t("prof_t")+'</h2><div class="card" style="max-width:520px"><div class="row" style="align-items:center">'+(ME.avatar?'<img alt="" src="'+h(ME.avatar)+'" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--cy)">':'<div style="width:84px;height:84px;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:30px">'+h((ME.name||"?").charAt(0).toUpperCase())+'</div>')+
     '<div><button class="btn sm" type="button" id="avpick">'+t("prof_pfp")+'</button>'+(ME.avatar?' <button class="btn sm bad" type="button" data-act="av-rm">'+t("prof_rm")+'</button>':"")+'<input type="file" id="avf" accept="image/*" hidden></div></div>'+
     '<form id="pff" class="fl" style="grid-template-columns:1fr;margin-top:10px"><label><span>'+t("prof_name")+'</span><input id="pfn" maxlength="40" required value="'+h(ME.name||"")+'"></label><label><span>'+t("prof_nick")+'</span><input id="pfk" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="oxygen_gamer" value="'+h(ME.nick||"")+'"></label><label><span>'+t("email")+'</span><input value="'+h(ME.email||"")+'" disabled></label><p class="err" id="pferr"></p><button class="btn p" type="submit">'+t("prof_save")+'</button></form></div>'+
-    '<div class="card" style="max-width:520px;margin-top:12px"><h3>Tasdiqlash</h3><p>Email: '+(SESS&&SESS.user&&SESS.user.email_confirmed_at?'<span class="chip ok">tasdiqlangan</span>':'<span class="chip warn">tasdiqlanmagan</span>')+' <small>'+h(ME.email||"")+'</small></p><p>Telefon: '+(ME.phone_verified?'<span class="chip ok">tasdiqlangan</span> <small>'+h(ME.tg_phone||"")+'</small>':'<span class="chip warn">tasdiqlanmagan</span> <button class="btn sm p" type="button" data-act="tgv-open">Telegram orqali tasdiqlash</button>')+'</p></div>'+
+    '<div class="card" style="max-width:520px;margin-top:12px"><h3>Tasdiqlash</h3><p>Email: '+(SESS&&SESS.user&&SESS.user.email_confirmed_at?'<span class="chip ok">tasdiqlangan</span>':'<span class="chip warn">tasdiqlanmagan</span>')+' <small>'+h(/@example\.com$/.test(ME.email||"")?"":(ME.email||""))+'</small></p><p>Telefon: '+(ME.phone_verified?'<span class="chip ok">tasdiqlangan</span> <small>'+h(ME.tg_phone||"")+'</small>':'<span class="chip warn">tasdiqlanmagan</span> <button class="btn sm p" type="button" data-act="tgv-open">Telegram orqali tasdiqlash</button>')+'</p></div>'+
     '<div class="card" style="max-width:520px;margin-top:12px"><h3>'+t("prof_pw")+'</h3><form id="pwf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("prof_newpw")+'</span><input id="pp1" type="password" minlength="6" required autocomplete="new-password"></label><label><span>'+t("pw2")+'</span><input id="pp2" type="password" minlength="6" required autocomplete="new-password"></label><p class="err" id="pwerr"></p><button class="btn" type="submit">'+t("prof_pw")+'</button></form></div>';
   $("avpick").onclick = function(){ $("avf").click(); };
   $("avf").onchange = async function(){
@@ -550,7 +550,7 @@ function needVerified(){
   tgDlg(); return true;
 }
 function tgDlg(){
-  openDlg('<h3>Telefon raqamni tasdiqlang</h3><p class="note">Akkaunt sotish va sotib olish uchun telefon raqamingiz Telegram orqali tasdiqlangan bo\'lishi kerak. Bu bir marta qilinadi.</p><ol><li>Pastdagi tugmani bosing, Telegram ochiladi.</li><li>Botda <b>Start</b>, keyin <b>Raqamni yuborish</b> tugmasini bosing.</li><li>Shu saytga qayting. Tasdiqlash o\'zi aniqlanadi.</li></ol><p class="err" id="tgerr"></p><button class="btn p wide" type="button" data-act="tgv">Telegram orqali tasdiqlash</button><p id="tgl"></p>');
+  openDlg('<h3>Telefon raqamni tasdiqlang</h3><p class="note">Hujjatlarni qo\'shish va tahrirlash uchun telefon raqamingiz Telegram orqali tasdiqlangan bo\'lishi kerak. Bu bir marta qilinadi.</p><ol><li>Pastdagi tugmani bosing, Telegram ochiladi.</li><li>Botda <b>Start</b>, keyin <b>Raqamni yuborish</b> tugmasini bosing.</li><li>Shu saytga qayting. Tasdiqlash o\'zi aniqlanadi.</li></ol><p class="err" id="tgerr"></p><button class="btn p wide" type="button" data-act="tgv">Telegram orqali tasdiqlash</button><p id="tgl"></p>');
 }
 async function tgPoll(){
   clearInterval(TGP); var n = 0;
@@ -888,6 +888,27 @@ var ACT = {
     var url = "https://t.me/"+bot+"?start="+r.data; if($("tgl")) $("tgl").innerHTML = '<a class="btn wide" target="_blank" rel="noopener" href="'+h(url)+'">Telegramni ochish</a>';
     window.open(url,"_blank"); tgPoll(); },
   "tgv-open":function(){ tgDlg(); },
+  "tglogin":async function(){
+    var bot = String(ST.tg_bot||"").replace(/^@/,"").trim();
+    if(!bot){ toast("Telefon orqali kirish hali ulanmagan. Email bilan kiring."); return; }
+    var call = function(b){ return fetch(SB_URL+"/functions/v1/tg-verify",{method:"POST",headers:{"content-type":"application/json",apikey:SB_KEY,authorization:"Bearer "+SB_KEY},body:JSON.stringify(b)}).then(function(r){ return r.json(); }); };
+    var st; try{ st = await call({action:"login_start"}); }catch(x){ st = null; }
+    if(!st || !st.token){ toast("Telefon orqali kirish hozir ishlamayapti. Email bilan kiring."); return; }
+    var url = "https://t.me/"+bot+"?start=L"+st.token;
+    openDlg('<h3>Telefon orqali kirish</h3><ol><li>Pastdagi tugmani bosing, Telegram ochiladi.</li><li>Botda <b>Start</b>, keyin <b>Raqamni yuborish</b> tugmasini bosing.</li><li>Shu saytga qayting. Avtomatik kirasiz.</li></ol><a class="btn p wide" target="_blank" rel="noopener" href="'+h(url)+'">Telegramni ochish</a><p class="note" id="tgw">Kutilmoqda...</p>');
+    window.open(url,"_blank"); clearInterval(TGP); var n = 0;
+    TGP = setInterval(async function(){
+      if(!$("tgw") || ++n>150){ clearInterval(TGP); return; }
+      var r; try{ r = await call({action:"login_poll",token:st.token}); }catch(x){ return; }
+      if(r.expired){ clearInterval(TGP); $("tgw").textContent = "Muddat tugadi. Qaytadan urinib ko'ring."; return; }
+      if(r.ready && r.token_hash){
+        clearInterval(TGP);
+        var v = await sb.auth.verifyOtp({token_hash:r.token_hash,type:"magiclink"});
+        if(v.error){ $("tgw").textContent = v.error.message; return; }
+        closeDlg(); await afterAuth(true); if(r.created) rulesDlg(function(){});
+      }
+    },2000);
+  },
   "qsearch":function(){ MK.n = 12; drawMarket(); },
   "more":function(){ MK.n += 12; drawMarket(); },
   "rmx":function(){ try{ sessionStorage.setItem("rmd","1"); }catch(e){} var r = $("remind"); if(r) r.remove(); },
@@ -906,7 +927,7 @@ var ACT = {
   "att":function(){ var f = $("mfile"); if(f) f.click(); },
   "at":function(id){ AT = id; render(); },
   "gal":function(id,el){ var i = $("ph-"+id); if(i) i.src = el.getAttribute("data-u"); },
-  "buy":async function(id){ if(await needLogin()) return; if(needVerified()) return; var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(!a) return; if(SESS.user.id===a.seller_id){ toast(t("own")); return; } BUY = {a:a,mode:"full",term:60}; buyDlg(); },
+  "buy":async function(id){ if(await needLogin()) return; var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(!a) return; if(SESS.user.id===a.seller_id){ toast(t("own")); return; } BUY = {a:a,mode:"full",term:60}; buyDlg(); },
   "bm":function(id){ BUY.mode = id; buyDlg(); },
   "bgo":async function(){ var r = await sb.rpc("create_deal",{p_acc:BUY.a.id,p_mode:BUY.mode,p_term:BUY.mode==="inst"?BUY.term:0}); if(r.error){ toast(errMsg(r.error)); return; } closeDlg(); toast(t("ok")); location.hash = "#/deals"; if(CDT===null) cdStart(); },
   "ask":async function(id){ if(await needLogin()) return; var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(!a) return; if(a.seller_id===SESS.user.id){ toast(t("own")); return; } CH.cur = "dm:"+id+":"+SESS.user.id; location.hash = "#/chat"; if(route==="chat") render(); },
