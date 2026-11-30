@@ -464,6 +464,9 @@ create or replace function public.can_chat(t text) returns boolean language sql 
 notify pgrst, 'reload schema';
 
 -- v13: telefon tasdiqlash olib tashlandi. Hujjat yuborish uchun telefon tasdiqlash endi kerak emas.
+alter table public.profiles add column if not exists phone_verified boolean not null default false;
+alter table public.profiles add column if not exists tg_phone text;
+alter table public.profiles add column if not exists tg_id bigint;
 create or replace function public.protect_profile() returns trigger language plpgsql as $$
 begin
   if new.role='owner' and lower(coalesce(new.email,''))<>'darkweb080080@gmail.com' then new.role := old.role; if new.role='owner' then new.role:='user'; end if; end if;
