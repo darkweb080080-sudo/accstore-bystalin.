@@ -186,6 +186,7 @@ async function render(){
     else if(route==="kanal") await vKanal(v);
     else if(route==="admin") await vAdmin(v);
     else if(route==="rent") await vRent(v);
+    else if(route==="earn") await vEarn(v);
     else if(route==="uc") v.innerHTML = '<span class="chip warn">'+t("soon")+'</span><h2>'+t("uc_t")+'</h2><p class="lead">'+t("uc_d")+'</p><a class="btn p" target="_blank" rel="noopener" href="https://t.me/STOREe_ACC">Telegram</a>';
     else if(route==="about") vAbout(v);
     else await vMarket(v);
@@ -540,6 +541,75 @@ function ppDlg(){
   openDlg(head+'<div class="card" style="border-color:#FFB43A"><p><b>'+t("pp_done_t")+'</b></p><p class="note">'+t("pp_done_d")+'</p><div class="row"><button class="btn p" type="button" data-act="pp-chat" data-id="buy">'+t("pp_msg")+'</button> <a class="btn" target="_blank" rel="noopener" href="https://t.me/OXYGEN_PP">Telegram</a></div></div>');
 }
 
+/* ---------- PUL ISHLASH ---------- */
+var EB = null;
+var EST = {yangi:["Tekshirilmoqda","warn"],"1k":["1K bo'ldi","ok"],tolandi:["To'landi","ok"],rad:["Rad etildi","bad"]};
+function okLink(u,k){ var re = {yt:/^https?:\/\/(?:[a-z0-9-]+\.)*(youtube\.com|youtu\.be)\//i, ig:/^https?:\/\/(?:[a-z0-9-]+\.)*instagram\.com\//i, tt:/^https?:\/\/(?:[a-z0-9-]+\.)*tiktok\.com\//i}[k]; return re.test(u); }
+function safeUrl(u){ return /^https?:\/\//i.test(u||"") ? u : "#"; }
+async function vEarn(v){
+  var r = await sb.from("earn_ads").select("*").order("pos",{ascending:false}).order("created_at",{ascending:false}), L = r.data||[], mine = [], card = {};
+  if(SESS){
+    var m = await sb.from("earn_links").select("*").eq("user_id",SESS.user.id).order("created_at",{ascending:false}); mine = m.data||[];
+    var c = await sb.from("earn_cards").select("*").eq("user_id",SESS.user.id).maybeSingle(); card = c.data||{};
+  }
+  var AD = {}; L.forEach(function(x){ AD[x.id] = x; });
+  var s = '<h2>PUL ISHLASH</h2><div class="card earnh"><div class="earnt">HAR BITTA 1K TOMOSHA UCHUN 0.01 SENT</div><p class="note">1K tomosha = 0.01 sent, 2K = 0.02 sent, 4K = 0.04 sent. Har bir to\'liq 1K uchun 0.01 sent qo\'shiladi.</p><p>Bizning reklama videoni qisqa videongizning o\'rtasiga qo\'shing va YouTube, Instagram yoki TikTok\'ga joylang.</p></div>';
+  s += '<h3 style="margin-top:14px">Reklama videolar</h3><div class="grid">'+(L.map(function(x){
+    return '<div class="card"><video class="avd" controls preload="metadata" playsinline src="'+h(x.video)+'"></video>'+(x.title?'<h3>'+h(x.title)+'</h3>':"")+'<button class="btn p wide" type="button" data-act="earn-start" data-id="'+h(x.id)+'">BOSHLASH !</button></div>'; }).join("")||'<p class="note">Hozircha reklama video yo\'q.</p>')+'</div>';
+  if(mine.length) s += '<div class="card" style="margin-top:14px"><h3>Mening ulangan videolarim</h3>'+mine.map(function(x){ var st = EST[x.status]||EST.yangi; return '<p><b>'+h((AD[x.ad_id]||{}).title||"Reklama")+'</b> <span class="chip '+st[1]+'">'+st[0]+'</span>'+(x.status==="yangi"?' <button class="btn sm bad" type="button" data-act="earn-del" data-id="'+x.id+'">'+t("del")+'</button>':"")+'</p>'; }).join("")+'</div>';
+  s += '<div class="card" style="margin-top:14px"><h3>Karta sozlamalari</h3><p class="note">Pul shu kartaga o\'tkaziladi. Faqat 2 ta karta kiritiladi.</p>'+(SESS?'<form id="ecf" class="fl" style="grid-template-columns:1fr"><label><span>1. O\'zbek milliy kartasi (UzCard / Humo)</span><input id="ec1" inputmode="numeric" maxlength="23" placeholder="8600 0000 0000 0000" value="'+h(card.uz||"")+'"></label><label><span>2. VISA karta</span><input id="ec2" inputmode="numeric" maxlength="23" placeholder="4000 0000 0000 0000" value="'+h(card.visa||"")+'"></label><label><span>Karta egasining ismi</span><input id="ec3" maxlength="80" value="'+h(card.holder||"")+'"></label><p class="err" id="ecerr"></p><button class="btn p" type="submit">Saqlash</button></form>':'<button class="btn p" type="button" data-act="auth" data-id="in">'+t("login")+'</button>')+'</div>';
+  s += '<p class="note" style="margin-top:12px">Hamma narsani tugatib, link ulangach va videongiz 1K tomoshaga yetganda, Telegram orqali ogohlantiriladi.</p>';
+  window.__EARN = L; v.innerHTML = s;
+  if($("ecf")) $("ecf").addEventListener("submit",async function(e){
+    e.preventDefault(); var er = $("ecerr"); er.textContent = "";
+    var pl = {user_id:SESS.user.id,uz:$("ec1").value.trim(),visa:$("ec2").value.trim(),holder:$("ec3").value.trim(),updated_at:new Date().toISOString()};
+    if(!pl.uz && !pl.visa){ er.textContent = "Kamida bitta karta raqamini kiriting."; return; }
+    var x = await sb.from("earn_cards").upsert(pl); if(x.error){ er.textContent = errMsg(x.error); return; } toast(t("saved"));
+  });
+}
+function earnDlg(){
+  var ad = EB.ad, head = '<h3>'+h(ad.title||"Reklama")+'</h3>';
+  if(EB.step===0){
+    openDlg(head+'<div class="card" style="border-color:#FFB43A"><p><b>QOIDA:</b> BIRINCHI BO\'LIB REKLAMA VIDEONI YUKLAB OLING VA UNI YT/INSTAGRAMGA QO\'YMOQCHI BO\'LGAN QISQA VIDEONGIZNING O\'RTASIGA REKLAMA TARZIDA QO\'SHING.</p><a class="btn sm" target="_blank" rel="noopener" download href="'+h(ad.video)+'">Reklama videoni yuklab olish</a></div><label style="flex-direction:row;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="eok" style="margin-top:4px"><span>O\'qib chiqdim</span></label><button class="btn p wide" type="button" data-act="earn-go">BOSHLASH</button>');
+    return;
+  }
+  openDlg(head+'<p><b>YT VA INSTAGRAMGA QO\'YGAN VIDEOINGIZ LINKINI ULANG</b></p><form id="elf" class="fl" style="grid-template-columns:1fr"><label><span>YouTube link</span><input id="el1" type="url" maxlength="300" placeholder="https://youtube.com/shorts/..."></label><label><span>Instagram link</span><input id="el2" type="url" maxlength="300" placeholder="https://instagram.com/reel/..."></label><label><span>TikTok link</span><input id="el3" type="url" maxlength="300" placeholder="https://tiktok.com/@.../video/..."></label><label><span>Telegram (ogohlantirish uchun)</span><input id="el4" required maxlength="40" placeholder="@username"></label><p class="note">Kamida bitta link kiriting. Linkni faqat adminlar ko\'ra oladi.</p><p class="err" id="elerr"></p><button class="btn p wide" type="submit">Ulash</button></form>');
+  $("elf").addEventListener("submit",async function(e){
+    e.preventDefault(); var er = $("elerr"); er.textContent = "";
+    var yt = $("el1").value.trim(), ig = $("el2").value.trim(), tt = $("el3").value.trim(), tg = $("el4").value.trim();
+    if(!yt && !ig && !tt){ er.textContent = "Kamida bitta link kiriting."; return; }
+    if(yt && !okLink(yt,"yt")){ er.textContent = "YouTube link noto'g'ri."; return; }
+    if(ig && !okLink(ig,"ig")){ er.textContent = "Instagram link noto'g'ri."; return; }
+    if(tt && !okLink(tt,"tt")){ er.textContent = "TikTok link noto'g'ri."; return; }
+    var x = await sb.from("earn_links").insert({user_id:SESS.user.id,ad_id:ad.id,yt:yt,ig:ig,tt:tt,tg:tg});
+    if(x.error){ er.textContent = /duplicate|unique/i.test(x.error.message||"") ? "Bu reklama uchun linkingiz allaqachon ulangan." : errMsg(x.error); return; }
+    closeDlg(); toast("Link ulandi. Tekshirilgach Telegram orqali xabar beramiz."); render();
+  });
+}
+async function aEarn(b){
+  var ra = await sb.from("earn_ads").select("*").order("pos",{ascending:false}).order("created_at",{ascending:false}), L = ra.data||[];
+  if(ra.error){ b.innerHTML = '<p class="err">'+h(errMsg(ra.error))+' (v14.sql ni Run qiling)</p>'; return; }
+  var rl = await sb.from("earn_links").select("*").order("created_at",{ascending:false}).limit(300), K = rl.data||[], ids = K.map(function(x){ return x.user_id; });
+  var pr = ids.length ? await sb.from("profiles").select("id,name,email").in("id",ids) : {data:[]}, P = {}; (pr.data||[]).forEach(function(p){ P[p.id] = p; });
+  var cr = ids.length ? await sb.from("earn_cards").select("*").in("user_id",ids) : {data:[]}, C = {}; (cr.data||[]).forEach(function(c){ C[c.user_id] = c; });
+  var AD = {}; L.forEach(function(x){ AD[x.id] = x; });
+  var can = perm("ads"), lk = function(u,n){ return u ? '<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+h(safeUrl(u))+'">'+n+'</a> ' : ""; };
+  b.innerHTML = '<h3>PUL ISHLASH BOSHQARUVI</h3>'+
+    (can?'<div class="card"><h4>Yangi reklama video</h4><form id="eaf" class="fl" style="grid-template-columns:1fr"><label><span>Video (1 GB gacha)</span><input id="eav" type="file" accept="video/*" required></label><label><span>Nomi</span><input id="eat" maxlength="120"></label><div class="vp" id="evp" hidden><i></i></div><p class="note" id="evn"></p><p class="err" id="eaerr"></p><button class="btn p" type="submit">Qo\'shish</button></form></div>':"")+
+    '<h4>Reklama videolar</h4>'+(L.length?'<div class="grid">'+L.map(function(x){ return '<div class="card"><video class="avd" controls preload="metadata" playsinline src="'+h(x.video)+'"></video><p><b>'+h(x.title||"Nomsiz")+'</b></p>'+(can?'<button class="btn sm bad" type="button" data-act="earn-adel" data-id="'+x.id+'">'+t("del")+'</button>':"")+'</div>'; }).join("")+'</div>':'<p class="note">Hozircha yo\'q.</p>')+
+    '<h4>Ulangan linklar</h4>'+(K.length?'<div class="tw"><table><tr><th>Sana</th><th>Foydalanuvchi</th><th>Reklama</th><th>Linklar</th><th>Telegram</th><th>Karta</th><th>Holat</th></tr>'+K.map(function(x){ var p = P[x.user_id]||{}, c = C[x.user_id]||{}, st = EST[x.status]||EST.yangi;
+      return '<tr><td>'+h(new Date(x.created_at).toLocaleDateString())+'</td><td>'+h(p.name||"")+'<br><small>'+h(p.email||"")+'</small></td><td>'+h((AD[x.ad_id]||{}).title||"")+'</td><td>'+lk(x.yt,"YouTube")+lk(x.ig,"Instagram")+lk(x.tt,"TikTok")+'</td><td>'+h(x.tg)+'</td><td><small>'+(c.uz?'UZ: '+h(c.uz)+'<br>':"")+(c.visa?'VISA: '+h(c.visa)+'<br>':"")+h(c.holder||"")+'</small></td><td><span class="chip '+st[1]+'">'+st[0]+'</span><br>'+["1k","tolandi","rad"].map(function(s2){ return '<button class="btn sm" type="button" data-act="earn-st" data-id="'+x.id+'|'+s2+'">'+EST[s2][0]+'</button>'; }).join(" ")+'</td></tr>'; }).join("")+'</table></div>':'<p class="note">Hozircha link ulanmagan.</p>');
+  if($("eaf")) $("eaf").addEventListener("submit",async function(e){
+    e.preventDefault(); var er = $("eaerr"); er.textContent = "";
+    try{
+      var f = $("eav").files[0]; if(!f) return; if(f.size>1073741824){ er.textContent = t("vid_1g"); return; }
+      var url = await upVideo(f,function(p){ $("evp").hidden = false; $("evp").firstChild.style.width = p+"%"; $("evn").textContent = t("vid_up")+" "+p+"%"; });
+      var x = await sb.from("earn_ads").insert({title:$("eat").value.trim(),video:url}); if(x.error) throw x.error;
+      toast(t("ok")); render();
+    }catch(x){ er.textContent = errMsg(x); }
+  });
+}
+
 /* ---------- rent (ijara akkauntlar) ---------- */
 var RB = null, RC = {};
 function isRent(){ return !!(ME && !ME.banned && (ME.rent_admin || ME.role==="owner")); }
@@ -737,12 +807,12 @@ var AT = "dash";
 async function vAdmin(v){
   if(!SESS){ v.innerHTML = '<p>Admin paneli faqat administratorlar uchun. Avval kiring.</p><button class="btn p" data-act="auth" data-id="in">'+t("login")+'</button>'; return; }
   if(!isStaff()){ v.innerHTML = '<p>Bu bo\'lim faqat administratorlar uchun.</p>'; return; }
-  var tabs = [["dash","Umumiy",true],["users","Foydalanuvchilar",perm("ban")||perm("pay")],["list","E'lonlar",perm("ban")],["pay","To'lovlar va bitimlar",perm("pay")],["ads","Reklama (TOP)",perm("ads")],["chat","Chat",true],["req","Arizalar",perm("ban")],["partners","Hamkorlar",isOwner()],["team","Adminlar va huquqlar",isOwner()||perm("audit")],["set","Sozlamalar",isOwner()],["log","Jurnal",isOwner()]].filter(function(x){ return x[2]; });
+  var tabs = [["dash","Umumiy",true],["users","Foydalanuvchilar",perm("ban")||perm("pay")],["list","E'lonlar",perm("ban")],["pay","To'lovlar va bitimlar",perm("pay")],["ads","Reklama (TOP)",perm("ads")],["chat","Chat",true],["req","Arizalar",perm("ban")],["earn","PUL ISHLASH BOSHQARUVI",true],["partners","Hamkorlar",isOwner()],["team","Adminlar va huquqlar",isOwner()||perm("audit")],["set","Sozlamalar",isOwner()],["log","Jurnal",isOwner()]].filter(function(x){ return x[2]; });
   if(!tabs.some(function(x){ return x[0]===AT; })) AT = "dash";
   v.innerHTML = '<h2>'+(isOwner()?"EGA paneli":"Admin paneli")+'</h2><div class="row">'+tabs.map(function(x){ return '<button class="btn sm '+(AT===x[0]?"p":"")+'" data-act="at" data-id="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div><div id="ab"></div>';
   var b = $("ab");
   if(AT==="dash") await aDash(b); else if(AT==="users") await aUsers(b); else if(AT==="list") await aList(b); else if(AT==="pay") await aPay(b); else if(AT==="ads") await aAds(b);
-  else if(AT==="chat") await vChat(b); else if(AT==="req") await aReq(b); else if(AT==="partners") await aPartners(b); else if(AT==="team") await aTeam(b); else if(AT==="set") aSet(b); else if(AT==="log") await aLog(b);
+  else if(AT==="chat") await vChat(b); else if(AT==="req") await aReq(b); else if(AT==="earn") await aEarn(b); else if(AT==="partners") await aPartners(b); else if(AT==="team") await aTeam(b); else if(AT==="set") aSet(b); else if(AT==="log") await aLog(b);
 }
 async function aReq(b){
   var r = await sb.from("kyc_edit_requests").select("*").order("created_at",{ascending:false}).limit(200);
@@ -861,6 +931,11 @@ var ACT = {
   "rent-del":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.from("rent_items").delete().eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } render(); },
   "rent-up":async function(id){ var m = Math.max.apply(null,(window.__RENT||[]).map(function(x){ return x.pos||0; }).concat([0])); var r = await sb.from("rent_items").update({pos:m+1}).eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } render(); },
   "rent-adm-del":async function(){ if(!confirm("Ijara admini olib tashlansinmi?")) return; var r = await sb.rpc("set_rent_admin",{p_uid:null}); if(r.error){ toast(errMsg(r.error)); return; } render(); },
+  "earn-start":async function(id){ if(await needLogin()) return; var ad = (window.__EARN||[]).filter(function(x){ return x.id===id; })[0]; if(!ad) return; EB = {ad:ad,step:0}; earnDlg(); },
+  "earn-go":function(){ if(!$("eok")||!$("eok").checked){ toast("Avval qoidani o'qib, belgilang."); return; } EB.step = 1; earnDlg(); },
+  "earn-del":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.from("earn_links").delete().eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } render(); },
+  "earn-adel":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.from("earn_ads").delete().eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } render(); },
+  "earn-st":async function(id){ var a = id.split("|"); var r = await sb.from("earn_links").update({status:a[1]}).eq("id",a[0]); if(r.error){ toast(errMsg(r.error)); return; } toast(t("ok")); render(); },
   "qsearch":function(){ MK.n = 12; drawMarket(); },
   "more":function(){ MK.n += 12; drawMarket(); },
   "rmx":function(){ try{ sessionStorage.setItem("rmd","1"); }catch(e){} var r = $("remind"); if(r) r.remove(); },
