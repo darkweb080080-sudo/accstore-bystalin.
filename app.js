@@ -108,7 +108,7 @@ var ST = {rate:12500,markup:20,cards:[],usdt:"",net:"TRC20"};
 function usd(n){ var v = n/(ST.rate||12500); return "$"+(v>=100?fmt(v):v.toFixed(2)); }
 function pmap(v){ var x = 300000*Math.pow(150e6/300000,v/1000), st = x<1e6?1e4:x<1e7?1e5:1e6; return Math.min(150e6,Math.round(x/st)*st); }
 function toast(m){ var e = $("toast"); e.textContent = m; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; },3500); }
-function errMsg(e){ var m = (e && (e.message||e.error_description)) || ""; if(/exp.{0,12}claim|JWT expired|invalid JWT/i.test(m)){ try{ sb.auth.signOut(); }catch(x){} SESS = null; ME = null; setTimeout(function(){ nav(); render(); },0); return "Sessiya muddati tugadi. Qayta kiring."; } var map = {login_required:t("need_login"),banned:t("banned"),own_account:t("own"),not_available:"Bu akkaunt endi sotuvda emas.",payment_pending:t("pending"),dup_txid:"Bu TXID oldin ishlatilgan.",bad_txid:"TXID noto'g'ri.",forbidden:"Ruxsat yo'q.",deal_closed:"Bitim yopilgan."}; return map[m] || m || t("err"); }
+function errMsg(e){ var m = (e && (e.message||e.error_description)) || ""; if(/exp.{0,12}claim|JWT expired|invalid JWT/i.test(m)){ try{ sb.auth.signOut(); }catch(x){} SESS = null; ME = null; setTimeout(function(){ nav(); render(); },0); return "Sessiya muddati tugadi. Qayta kiring."; } var map = {phone_required:"Avval telefon raqamingizni Telegram orqali tasdiqlang (Profil bo'limida).",login_required:t("need_login"),banned:t("banned"),own_account:t("own"),not_available:"Bu akkaunt endi sotuvda emas.",payment_pending:t("pending"),dup_txid:"Bu TXID oldin ishlatilgan.",bad_txid:"TXID noto'g'ri.",forbidden:"Ruxsat yo'q.",deal_closed:"Bitim yopilgan."}; return map[m] || m || t("err"); }
 function ago(d){ return Math.floor((Date.now()-new Date(d).getTime())/86400000); }
 function openDlg(html){ $("dbody").innerHTML = html; if(!$("dlg").open) $("dlg").showModal(); }
 function closeDlg(){ if($("dlg").open) $("dlg").close(); }
@@ -420,7 +420,9 @@ async function vSell(v){
     s += '<form id="kf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("fname")+'</span><input id="kn" required maxlength="80" value="'+h(pre?pre.name:"")+'"></label><label><span>'+t("floc")+'</span><input id="kl" required maxlength="200" value="'+h(pre?pre.loc:"")+'"></label><label><span>'+t("fphone")+'</span><input id="kp" required pattern="\\+998[0-9 ]{9,13}" placeholder="+998 90 123 45 67" value="'+h(pre?(ME.phone||""):"")+'"></label><label><span>'+t("fpass")+(pre?' (o\'zgartirmasangiz eskisi qoladi)':'')+'</span><input id="kf1" type="file" accept="image/*"'+(pre?"":" required")+'></label><label style="flex-direction:row;gap:8px;align-items:flex-start"><input id="kc" type="checkbox" required style="margin-top:4px"><span>'+t("consent")+'</span></label><p class="err" id="kerr"></p><button class="btn p" type="submit">'+t("send_kyc")+'</button></form>';
   }
   s += '</div>';
-  if(ks==="kutilmoqda" || ks==="tasdiq"){
+  if((ks==="kutilmoqda" || ks==="tasdiq") && ME.role!=="owner" && !ME.phone_verified){
+    s += '<div class="card" style="margin-top:12px"><h3>'+t("list_t")+'</h3><p class="note">E\'lon qo\'yish uchun telefon raqamingizni Telegram orqali tasdiqlang.</p><button class="btn p" type="button" data-act="tgv-open">Telefon raqamni tasdiqlash</button></div>';
+  } else if(ks==="kutilmoqda" || ks==="tasdiq"){
     s += '<div class="card" style="margin-top:12px"><h3>'+t("list_t")+'</h3><form id="lf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("rank")+'</span><select id="lr">'+RANKS.map(function(r){ return '<option>'+r+'</option>'; }).join("")+'</select></label>'+
       '<label><span>'+t("lvl")+'</span><input id="ll" type="number" min="1" max="100" required></label><label><span>'+t("fskins")+'</span><input id="lk" type="number" min="0" max="5000" required></label><label><span>'+t("fmythic")+'</span><input id="lm" type="number" min="0" max="2000" required></label><label><span>'+t("fsc")+'</span><input id="lsc" type="number" min="0" max="500" value="0" required></label>'+
       '<label><span>'+t("fp")+'</span><input id="lp" type="number" min="10000" max="150000000" step="10000" required><b id="lpu"></b></label><label><span>'+t("fdesc")+'</span><textarea id="ld" maxlength="500" rows="3"></textarea></label>'+
@@ -470,6 +472,7 @@ async function vProfile(v){
   v.innerHTML = '<h2>'+t("prof_t")+'</h2><div class="card" style="max-width:520px"><div class="row" style="align-items:center">'+(ME.avatar?'<img alt="" src="'+h(ME.avatar)+'" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--cy)">':'<div style="width:84px;height:84px;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:30px">'+h((ME.name||"?").charAt(0).toUpperCase())+'</div>')+
     '<div><button class="btn sm" type="button" id="avpick">'+t("prof_pfp")+'</button>'+(ME.avatar?' <button class="btn sm bad" type="button" data-act="av-rm">'+t("prof_rm")+'</button>':"")+'<input type="file" id="avf" accept="image/*" hidden></div></div>'+
     '<form id="pff" class="fl" style="grid-template-columns:1fr;margin-top:10px"><label><span>'+t("prof_name")+'</span><input id="pfn" maxlength="40" required value="'+h(ME.name||"")+'"></label><label><span>'+t("prof_nick")+'</span><input id="pfk" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="oxygen_gamer" value="'+h(ME.nick||"")+'"></label><label><span>'+t("email")+'</span><input value="'+h(ME.email||"")+'" disabled></label><p class="err" id="pferr"></p><button class="btn p" type="submit">'+t("prof_save")+'</button></form></div>'+
+    '<div class="card" style="max-width:520px;margin-top:12px"><h3>Tasdiqlash</h3><p>Email: '+(SESS&&SESS.user&&SESS.user.email_confirmed_at?'<span class="chip ok">tasdiqlangan</span>':'<span class="chip warn">tasdiqlanmagan</span>')+' <small>'+h(ME.email||"")+'</small></p><p>Telefon: '+(ME.phone_verified?'<span class="chip ok">tasdiqlangan</span> <small>'+h(ME.tg_phone||"")+'</small>':'<span class="chip warn">tasdiqlanmagan</span> <button class="btn sm p" type="button" data-act="tgv-open">Telegram orqali tasdiqlash</button>')+'</p></div>'+
     '<div class="card" style="max-width:520px;margin-top:12px"><h3>'+t("prof_pw")+'</h3><form id="pwf" class="fl" style="grid-template-columns:1fr"><label><span>'+t("prof_newpw")+'</span><input id="pp1" type="password" minlength="6" required autocomplete="new-password"></label><label><span>'+t("pw2")+'</span><input id="pp2" type="password" minlength="6" required autocomplete="new-password"></label><p class="err" id="pwerr"></p><button class="btn" type="submit">'+t("prof_pw")+'</button></form></div>';
   $("avpick").onclick = function(){ $("avf").click(); };
   $("avf").onchange = async function(){
@@ -540,6 +543,23 @@ function ppDlg(){
   openDlg(head+'<div class="card" style="border-color:#FFB43A"><p><b>'+t("pp_done_t")+'</b></p><p class="note">'+t("pp_done_d")+'</p><div class="row"><button class="btn p" type="button" data-act="pp-chat" data-id="buy">'+t("pp_msg")+'</button> <a class="btn" target="_blank" rel="noopener" href="https://t.me/OXYGEN_PP">Telegram</a></div></div>');
 }
 
+/* ---------- telefon tasdiqlash (Telegram bot) ---------- */
+var TGP = null;
+function needVerified(){
+  if(!ME || ME.role==="owner" || ME.phone_verified) return false;
+  tgDlg(); return true;
+}
+function tgDlg(){
+  openDlg('<h3>Telefon raqamni tasdiqlang</h3><p class="note">Akkaunt sotish va sotib olish uchun telefon raqamingiz Telegram orqali tasdiqlangan bo\'lishi kerak. Bu bir marta qilinadi.</p><ol><li>Pastdagi tugmani bosing, Telegram ochiladi.</li><li>Botda <b>Start</b>, keyin <b>Raqamni yuborish</b> tugmasini bosing.</li><li>Shu saytga qayting. Tasdiqlash o\'zi aniqlanadi.</li></ol><p class="err" id="tgerr"></p><button class="btn p wide" type="button" data-act="tgv">Telegram orqali tasdiqlash</button><p id="tgl"></p>');
+}
+async function tgPoll(){
+  clearInterval(TGP); var n = 0;
+  TGP = setInterval(async function(){
+    if(++n>100){ clearInterval(TGP); return; }
+    try{ await loadMe(); }catch(x){}
+    if(ME && ME.phone_verified){ clearInterval(TGP); closeDlg(); toast("Telefon raqam tasdiqlandi"); nav(); render(); }
+  },3000);
+}
 /* ---------- rent (ijara akkauntlar) ---------- */
 var RB = null, RC = {};
 function isRent(){ return !!(ME && !ME.banned && (ME.rent_admin || ME.role==="owner")); }
@@ -806,12 +826,12 @@ async function aSet(b){
   var c = ST.cards||[];
   b.innerHTML = '<form id="sf" class="fl" style="grid-template-columns:1fr;max-width:520px"><label><span>1 dollar necha so\'m</span><input id="sr" type="number" min="1000" value="'+h(ST.rate)+'"></label><label><span>Bo\'lib to\'lash ustamasi, %</span><input id="sm" type="number" min="0" max="100" value="'+h(ST.markup)+'"></label>'+
    [0,1].map(function(i){ var x = c[i]||{}; return '<label><span>Karta '+(i+1)+' nomi</span><input id="cn'+i+'" value="'+h(x.name||"")+'"></label><label><span>Karta '+(i+1)+' raqami</span><input id="cu'+i+'" value="'+h(x.num||"")+'"></label>'; }).join("")+
-   '<label><span>USDT manzil (bo\'sh bo\'lsa USDT usuli ko\'rinmaydi)</span><input id="su" value="'+h(ST.usdt||"")+'"></label><label><span>Tarmoq</span><input id="sn" value="'+h(ST.net||"TRC20")+'"></label><button class="btn p" type="submit">Saqlash</button></form><div class="card" id="diag" style="margin-top:14px"><h3>Kirish tizimi holati</h3><p class="note">Tekshirilmoqda...</p></div>';
+   '<label><span>USDT manzil (bo\'sh bo\'lsa USDT usuli ko\'rinmaydi)</span><input id="su" value="'+h(ST.usdt||"")+'"></label><label><span>Tarmoq</span><input id="sn" value="'+h(ST.net||"TRC20")+'"></label><label><span>Telefon tasdiqlash boti (username, masalan oxygen_verify_bot)</span><input id="stb" value="'+h(ST.tg_bot||"")+'"></label><button class="btn p" type="submit">Saqlash</button></form><div class="card" id="diag" style="margin-top:14px"><h3>Kirish tizimi holati</h3><p class="note">Tekshirilmoqda...</p></div>';
   authCfg().then(function(c){ var d = $("diag"); if(!d) return; var ex = c.external||{}; d.innerHTML = '<h3>Kirish tizimi holati</h3><p>Pochta tasdiqlash: '+(c.mailer_autoconfirm?'<span class="chip ok">o\'chiq (xat kerak emas)</span>':'<span class="chip bad">YOQILGAN: yangi foydalanuvchilar kira olmaydi. Supabase, Authentication, Sign In / Providers, Email, Confirm email ni o\'chiring</span>')+'</p><p>Google bilan kirish: '+(ex.google?'<span class="chip ok">yoqilgan</span>':'<span class="chip warn">ulanmagan</span>')+'</p><p>Ro\'yxatdan o\'tish: '+(c.disable_signup?'<span class="chip bad">o\'chirilgan</span>':'<span class="chip ok">ochiq</span>')+'</p>'; });
   $("sf").addEventListener("submit",async function(e){
     e.preventDefault();
     var cards = [0,1].map(function(i){ return {k:i===0?"uz":"visa",name:$("cn"+i).value.trim(),num:$("cu"+i).value.trim()}; }).filter(function(x){ return x.name&&x.num; });
-    var r = await sb.from("settings").update({rate:+$("sr").value,markup:+$("sm").value,cards:cards,usdt:$("su").value.trim(),net:$("sn").value.trim()}).eq("id",1);
+    var r = await sb.from("settings").update({rate:+$("sr").value,markup:+$("sm").value,cards:cards,usdt:$("su").value.trim(),net:$("sn").value.trim(),tg_bot:$("stb").value.trim().replace(/^@/,"")}).eq("id",1);
     if(r.error){ toast(errMsg(r.error)); return; } await loadSettings(); logA("Sozlamalar o'zgardi"); toast(t("ok"));
   });
 }
@@ -861,6 +881,13 @@ var ACT = {
   "rent-del":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.from("rent_items").delete().eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } render(); },
   "rent-up":async function(id){ var m = Math.max.apply(null,(window.__RENT||[]).map(function(x){ return x.pos||0; }).concat([0])); var r = await sb.from("rent_items").update({pos:m+1}).eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } render(); },
   "rent-adm-del":async function(){ if(!confirm("Ijara admini olib tashlansinmi?")) return; var r = await sb.rpc("set_rent_admin",{p_uid:null}); if(r.error){ toast(errMsg(r.error)); return; } render(); },
+  "tgv":async function(){ if(await needLogin()) return; var er = $("tgerr"); if(er) er.textContent = "";
+    var bot = String(ST.tg_bot||"").replace(/^@/,"").trim();
+    if(!bot){ var m0 = "Tasdiqlash boti hali ulanmagan. Egaga murojaat qiling."; if(er) er.textContent = m0; else toast(m0); return; }
+    var r = await sb.rpc("tg_verif_start"); if(r.error){ var m1 = /function|schema cache/i.test(r.error.message||"") ? "Egaga murojaat qiling: v12.sql Run qilinmagan." : errMsg(r.error); if(er) er.textContent = m1; else toast(m1); return; }
+    var url = "https://t.me/"+bot+"?start="+r.data; if($("tgl")) $("tgl").innerHTML = '<a class="btn wide" target="_blank" rel="noopener" href="'+h(url)+'">Telegramni ochish</a>';
+    window.open(url,"_blank"); tgPoll(); },
+  "tgv-open":function(){ tgDlg(); },
   "qsearch":function(){ MK.n = 12; drawMarket(); },
   "more":function(){ MK.n += 12; drawMarket(); },
   "rmx":function(){ try{ sessionStorage.setItem("rmd","1"); }catch(e){} var r = $("remind"); if(r) r.remove(); },
@@ -879,7 +906,7 @@ var ACT = {
   "att":function(){ var f = $("mfile"); if(f) f.click(); },
   "at":function(id){ AT = id; render(); },
   "gal":function(id,el){ var i = $("ph-"+id); if(i) i.src = el.getAttribute("data-u"); },
-  "buy":async function(id){ if(await needLogin()) return; var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(!a) return; if(SESS.user.id===a.seller_id){ toast(t("own")); return; } BUY = {a:a,mode:"full",term:60}; buyDlg(); },
+  "buy":async function(id){ if(await needLogin()) return; if(needVerified()) return; var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(!a) return; if(SESS.user.id===a.seller_id){ toast(t("own")); return; } BUY = {a:a,mode:"full",term:60}; buyDlg(); },
   "bm":function(id){ BUY.mode = id; buyDlg(); },
   "bgo":async function(){ var r = await sb.rpc("create_deal",{p_acc:BUY.a.id,p_mode:BUY.mode,p_term:BUY.mode==="inst"?BUY.term:0}); if(r.error){ toast(errMsg(r.error)); return; } closeDlg(); toast(t("ok")); location.hash = "#/deals"; if(CDT===null) cdStart(); },
   "ask":async function(id){ if(await needLogin()) return; var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(!a) return; if(a.seller_id===SESS.user.id){ toast(t("own")); return; } CH.cur = "dm:"+id+":"+SESS.user.id; location.hash = "#/chat"; if(route==="chat") render(); },
