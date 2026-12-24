@@ -295,10 +295,16 @@ sb.auth.onAuthStateChange(function(ev){ if(ev==="PASSWORD_RECOVERY"){ setTimeout
 
 /* ---------- market ---------- */
 var MK = {q:"",rk:"",pr:1000,so:"a",n:12}, ACCS = [];
+/* ---------- sotuvchi reytingi ---------- */
+var SR = {};
+async function loadRatings(){ try{ var r = await sb.from("seller_ratings").select("*"); SR = {}; (r.data||[]).forEach(function(x){ SR[x.seller_id] = x; }); }catch(e){} }
+function stH(n){ var f = Math.round(+n||0), o = ""; for(var i=1;i<=5;i++) o += '<span class="'+(i<=f?"on":"")+'">★</span>'; return '<span class="stars">'+o+'</span>'; }
+function rtgLink(sid){ var x = SR[sid]; return x ? '<p><a class="rtg" href="javascript:void(0)" data-act="rv" data-id="'+h(sid)+'">'+stH(x.avg)+' <b>'+(+x.avg).toFixed(1)+'</b> <small>('+x.cnt+' ta baho)</small></a></p>' : '<p class="note">Hali baholanmagan</p>'; }
 function accCard(a){
   var ph = a.photos||[], p0 = ph[0] ? '<img class="ph" id="ph-'+h(a.id)+'" loading="lazy" alt="PUBG akkaunt '+h(a.id)+'" src="'+h(ph[0])+'">' : "";
   var gal = ph.length>1 ? '<div class="gal">'+ph.slice(0,5).map(function(u){ return '<img loading="lazy" decoding="async" alt="" data-act="gal" data-id="'+h(a.id)+'" data-u="'+h(u)+'" src="'+h(u)+'">'; }).join("")+'</div>' : "";
   var pt = PT[a.seller_id] ? '<p><a href="#@'+h(PT[a.seller_id].nick)+'">@'+h(PT[a.seller_id].nick)+'</a> <span class="chip ok">'+t("pt_ver")+'</span></p>' : '<p class="note">'+av(a.seller_id)+(NAMES[a.seller_id]?h(NAMES[a.seller_id])+" · ":"")+t("verified")+'</p>';
+  pt += rtgLink(a.seller_id);
   return '<div class="card">'+p0+gal+(a.video?'<video class="avd" controls preload="none" playsinline src="'+h(a.video)+'"></video>':"")+'<div class="chips"><span class="chip">'+h(a.id)+'</span><span class="chip">'+h(a.rank)+'</span>'+(a.top?'<span class="chip warn">TOP</span>':"")+(a.status==="bitimda"?'<span class="chip bad">Bron qilingan</span>':"")+'</div>'+
     '<p class="spec">'+t("lvl")+' '+num(a.level)+' · '+t("skins")+' '+num(a.skins)+' · '+t("mythic")+' '+num(a.mythic)+' · '+t("supercar")+' '+num(a.supercars||0)+'</p>'+(a.description?'<p>'+h(a.description)+'</p>':"")+pt+
     '<div class="price num">'+fmt(a.price)+' <span class="usd">≈ '+usd(a.price)+'</span></div>'+
@@ -328,7 +334,7 @@ async function vMarket(v){
   try{ await sb.rpc("expire_deals"); }catch(x){}
   var r = await sb.from("accounts").select("*").in("status",["sotuvda","bitimda"]).order("created_at",{ascending:false}).limit(500);
   ACCS = (r.data || []).filter(function(a){ return a.status==="sotuvda" || (a.reserved_until && new Date(a.reserved_until).getTime()>Date.now()); });
-  await loadPartners(); await names(ACCS.map(function(x){ return x.seller_id; })); drawMarket();
+  await loadPartners(); await loadRatings(); await names(ACCS.map(function(x){ return x.seller_id; })); drawMarket();
 }
 
 /* ---------- buy / pay ---------- */
@@ -370,6 +376,7 @@ async function vDeals(v){
   var all = r.data || [], mine = all.filter(function(d){ return d.buyer_id===SESS.user.id; }), sold = all.filter(function(d){ return d.buyer_id!==SESS.user.id; });
   var pr = await sb.from("payments").select("deal_id,status").eq("user_id",SESS.user.id).eq("status","kutilmoqda");
   var pend = {}; (pr.data||[]).forEach(function(p){ pend[p.deal_id] = 1; });
+  var RV = {}; try{ var rv = await sb.from("seller_reviews").select("deal_id,stars").eq("buyer_id",SESS.user.id); (rv.data||[]).forEach(function(x){ RV[x.deal_id] = x.stars; }); }catch(e){}
   var STL = {kutilmoqda:"birinchi to'lov kutilmoqda",faol:"faol",topshirish:"to'liq to'langan, topshirish kutilmoqda",yakunlangan:"topshirilgan",chiqarilgan:"akkauntdan chiqarilgan",bekor:"bekor qilingan"};
   var row = function(d){
     var due = new Date(new Date(d.last_paid_at||d.created_at).getTime()+10*86400000), late = Math.floor((Date.now()-due.getTime())/86400000);
@@ -377,7 +384,7 @@ async function vDeals(v){
     return '<div class="card"><div class="chips"><span class="chip">'+h(d.id)+'</span><span class="chip">'+h(d.accounts?d.accounts.id:d.account_id)+'</span><span class="chip '+(d.status==="yakunlangan"?"ok":d.status==="chiqarilgan"?"bad":"warn")+'">'+h(STL[d.status]||d.status)+'</span></div>'+
       '<p>'+t("paid")+': '+d.paid_n+'/'+d.n+' · '+t("total")+': '+fmt(d.total)+' ≈ '+usd(d.total)+'</p>'+
       (can?'<p>'+t("next")+': '+due.toLocaleDateString()+(late>0?' <span class="chip bad">'+late+' kun kechikdi</span>':"")+'</p>':"")+
-      (resv(d)&&!pend[d.id]&&d.buyer_id===SESS.user.id?cdBox(d):"")+(pend[d.id]?'<p class="chip warn">'+t("pending")+'</p>':(can?'<button class="btn p" data-act="pay" data-id="'+h(d.id)+'">'+t("pay_title")+'</button>':""))+'</div>';
+      (resv(d)&&!pend[d.id]&&d.buyer_id===SESS.user.id?cdBox(d):"")+(d.buyer_id===SESS.user.id&&d.status==="yakunlangan"?(RV[d.id]?'<p>Sizning bahongiz: '+stH(RV[d.id])+'</p>':'<button class="btn p" type="button" data-act="rate" data-id="'+h(d.id)+'">Sotuvchini baholash</button>'):"")+(pend[d.id]?'<p class="chip warn">'+t("pending")+'</p>':(can?'<button class="btn p" data-act="pay" data-id="'+h(d.id)+'">'+t("pay_title")+'</button>':""))+'</div>';
   };
   v.innerHTML = '<h2>'+t("deals_t")+'</h2>'+(mine.length?'<div class="grid">'+mine.map(row).join("")+'</div>':'<p class="note">'+t("no_deals")+'</p>')+
     (sold.length?'<h2>Mening akkauntlarim bo\'yicha bitimlar</h2><div class="grid">'+sold.map(row).join("")+'</div>':"")+'<p class="note">'+t("rule")+'</p>';
@@ -411,7 +418,7 @@ async function vSell(v){
   if(!SESS || !ME){ v.innerHTML = '<p>'+t("need_login")+'</p><button class="btn p" data-act="auth" data-id="in">'+t("login")+'</button>'; return; }
   var ks = ME.kyc_status, ed = !!ME.kyc_edit && (ks==="tasdiq"||ks==="kutilmoqda"), pre = ed && ME.kyc ? ME.kyc : null, locked = (ks==="tasdiq"||ks==="kutilmoqda") && !ed, KQ = null;
   if(locked){ try{ var kq = await sb.from("kyc_edit_requests").select("*").eq("user_id",SESS.user.id).order("created_at",{ascending:false}).limit(1); KQ = kq.data && kq.data[0]; }catch(x){} }
-  var s = '<h2>'+t("sell_t")+'</h2><div class="card"><h3>'+t("kyc_t")+'</h3>';
+  await loadRatings(); var s = '<h2>'+t("sell_t")+'</h2>'+(SR[SESS.user.id]?'<p>Sizning reytingingiz: <a class="rtg" href="javascript:void(0)" data-act="rv" data-id="'+h(SESS.user.id)+'">'+stH(SR[SESS.user.id].avg)+' <b>'+(+SR[SESS.user.id].avg).toFixed(1)+'</b> <small>('+SR[SESS.user.id].cnt+' ta baho)</small></a></p>':"")+'<div class="card"><h3>'+t("kyc_t")+'</h3>';
   if(locked){
     s += (ks==="tasdiq"?'<p class="chip ok">'+t("kyc_ok")+'</p>':'<p class="chip warn">'+t("kyc_wait")+'</p>');
     if(KQ && KQ.status==="kutilmoqda") s += '<p class="note">Tahrirlash arizangiz yuborilgan. Egadan javob kuting.</p>';
@@ -963,6 +970,21 @@ var ACT = {
   "earn-adel":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.from("earn_ads").delete().eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } render(); },
   "earn-st":async function(id){ var a = id.split("|"); var r = await sb.from("earn_links").update({status:a[1]}).eq("id",a[0]); if(r.error){ toast(errMsg(r.error)); return; } toast(t("ok")); render(); },
   "gar-del":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.from("garants").delete().eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } render(); },
+  "rate":function(id){ var st = 0;
+    openDlg('<h3>Sotuvchini baholang</h3><div class="rate" id="rst">'+[1,2,3,4,5].map(function(i){ return '<button type="button" class="rs" data-n="'+i+'">★</button>'; }).join("")+'</div><label><span>Fikringiz (ixtiyoriy, 200 ta belgigacha)</span><textarea id="rcm" maxlength="200" rows="3"></textarea></label><p class="err" id="rerr"></p><button class="btn p wide" type="button" id="rsub">Yuborish</button>');
+    var paint = function(){ document.querySelectorAll("#rst .rs").forEach(function(b){ b.classList.toggle("on",+b.dataset.n<=st); }); };
+    document.querySelectorAll("#rst .rs").forEach(function(b){ b.addEventListener("click",function(){ st = +b.dataset.n; paint(); }); });
+    $("rsub").addEventListener("click",async function(){
+      if(!st){ $("rerr").textContent = "Yulduzni tanlang."; return; }
+      var r = await sb.rpc("rate_seller",{p_deal:id,p_stars:st,p_comment:$("rcm").value.trim()});
+      if(r.error){ $("rerr").textContent = /already_rated/.test(r.error.message||"")?"Siz allaqachon baholagansiz.":(/function|schema cache/i.test(r.error.message||"")?"Baholash hali yoqilmagan.":errMsg(r.error)); return; }
+      closeDlg(); toast("Rahmat! Bahoyingiz qabul qilindi."); render(); }); },
+  "rv":async function(id){
+    var r = await sb.from("seller_reviews").select("*").eq("seller_id",id).order("created_at",{ascending:false}).limit(50), L = r.data||[];
+    await names(L.map(function(x){ return x.buyer_id; })); await names([id]);
+    var x = SR[id], sf = isStaff();
+    openDlg('<h3>'+h(NAMES[id]||"Sotuvchi")+'</h3>'+(x?'<p class="rtgbig">'+stH(x.avg)+' <b>'+(+x.avg).toFixed(1)+'</b> <small>/ 5 · '+x.cnt+' ta baho</small></p>':"")+(L.length?L.map(function(v){ return '<div class="rvw"><p>'+stH(v.stars)+' <b>'+h(NAMES[v.buyer_id]||"Xaridor")+'</b> <small>'+h(new Date(v.created_at).toLocaleDateString())+'</small>'+(sf?' <button class="btn sm bad" type="button" data-act="rv-del" data-id="'+v.id+'">'+t("del")+'</button>':"")+'</p>'+(v.comment?'<p>'+h(v.comment)+'</p>':"")+'</div>'; }).join(""):'<p class="note">Hali baho yo\'q.</p>')); },
+  "rv-del":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.from("seller_reviews").delete().eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } closeDlg(); toast(t("ok")); render(); },
   "qsearch":function(){ MK.n = 12; drawMarket(); },
   "more":function(){ MK.n += 12; drawMarket(); },
   "rmx":function(){ try{ sessionStorage.setItem("rmd","1"); }catch(e){} var r = $("remind"); if(r) r.remove(); },
