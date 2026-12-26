@@ -432,6 +432,21 @@ html:not([data-theme=light]):not(.has-img) #bg{background-image:linear-gradient(
 <style>.garg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:14px}.gar{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 14px;border:1px solid #38B6FF;border-radius:18px;background:linear-gradient(180deg,rgba(20,60,130,.55),rgba(8,24,70,.75));box-shadow:0 0 24px rgba(56,182,255,.25);text-decoration:none;color:#fff;transition:transform .15s,box-shadow .15s}a.gar:hover{transform:translateY(-3px);box-shadow:0 0 34px rgba(56,182,255,.6)}.gav{width:110px;height:110px;border-radius:50%;overflow:hidden;border:3px solid #38B6FF;box-shadow:0 0 22px rgba(56,182,255,.6);display:flex;align-items:center;justify-content:center;background:#0a1a44;font-size:44px;font-weight:900}.gav img{width:100%;height:100%;object-fit:cover}.gnm{font-weight:800;text-align:center;overflow-wrap:anywhere}</style>
 <style>.stars span{color:#4a5a80;font-size:17px}.stars span.on{color:#FFC93A;text-shadow:0 0 8px rgba(255,201,58,.6)}.rtg{text-decoration:none;color:inherit}.rtgbig{font-size:20px}.rtgbig .stars span{font-size:26px}.rate{display:flex;gap:6px;justify-content:center;margin:12px 0}.rs{background:none;border:0;font-size:46px;line-height:1;color:#4a5a80;cursor:pointer;padding:0 4px}.rs.on{color:#FFC93A;text-shadow:0 0 14px rgba(255,201,58,.7)}.rvw{border-top:1px solid rgba(56,182,255,.25);padding:8px 0}</style>
 <style>.topl{display:grid;gap:12px;margin-top:12px}.toprow{display:flex;align-items:center;gap:14px;padding:14px}.topn{min-width:44px;text-align:center;font-size:30px;font-weight:900;color:#38E1FF}.topi{flex:1;min-width:0}.topi p{margin:2px 0}.tops{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}@media(max-width:600px){.toprow{align-items:flex-start}.topn{font-size:22px;min-width:32px}}</style>
+<style>
+.stories{display:flex;gap:14px;overflow-x:auto;padding:8px 2px 10px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.stories[hidden]{display:none}
+.stb{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;color:var(--ink);flex:none;width:68px}
+.str{width:62px;height:62px;border-radius:50%;padding:3px;background:conic-gradient(#2ED47A,#9bff5a,#2ED47A);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 14px rgba(46,212,122,.45)}
+.str img,.str b{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid var(--bg,#05070f);background:var(--s);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ink)}
+.str.add{background:var(--s);border:2px dashed var(--cy);box-shadow:none;font-size:30px;color:var(--cy);padding:0}
+.stn{font-size:11px;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.adl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.adh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.adh small{display:block;color:var(--ink2)}
+.adv{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}.adx{display:flex;align-items:center;justify-content:center;background:var(--s);border:1px solid var(--line);font-weight:800}
+.sqt{position:relative;display:inline-block}.sqt img{width:64px;height:64px;object-fit:cover;border-radius:10px}.sqt button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#FF4B4B;color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.pbar{height:6px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden;margin:8px 0}.pbar i{display:block;height:100%;width:0;background:var(--cy);transition:width .2s}
+.pol{display:flex;flex-direction:column;gap:14px;max-height:68vh;overflow:auto}.poi video{width:100%;border-radius:12px;max-height:56vh;background:#000}
+</style>
 </head>
 <body>
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div id="bgimg"></div><div id="bgdim"></div><div class="rays"></div><div class="zone"></div><div class="plane"></div><div class="grid"></div><canvas id="stars"></canvas><div class="mt m1" id="m1"></div><div class="mt m2" id="m2"></div><div class="fog"></div></div>
@@ -441,6 +456,7 @@ html:not([data-theme=light]):not(.has-img) #bg{background-image:linear-gradient(
 <header><a class="logo" href="#/" style="text-decoration:none;color:inherit">SAVDO <b>by</b>OXYGEN</a>
 <div class="lang" id="lang" role="group" aria-label="Til"><button data-l="uz">UZ</button> <button data-l="en">EN</button> <button data-l="ru">RU</button> <button data-l="tr">TR</button> <a class="btn sm" id="earnBtn" href="#/earn">💰 PUL ISHLASH</a> <button class="btn sm" id="themeBtn" type="button" aria-label="Theme">◐</button> <button class="btn sm" id="authBtn" type="button"></button></div></header>
 <div class="row" id="soc"></div>
+<div id="stories" class="stories" hidden></div>
 <nav class="m" id="nav"></nav>
 <div id="view"><h1>PUBG akkauntlar, tekshirilgan sotuvchilardan</h1><p class="lead">SAVDO byOXYGEN: PUBG Mobile akkauntlarini xavfsiz sotib olish va sotish uchun ishonchli bozor. To'liq to'lang yoki narxni 10 kunlik to'lovlarga bo'ling. Pul platformada turadi, akkaunt QR kod orqali beriladi. Tekshirilgan sotuvchilar va hamkorlar.</p><noscript>JavaScript yoqing.</noscript></div>
 <footer>© SAVDO byOXYGEN · <a href="https://t.me/STOREe_ACC">Telegram</a> · <a href="https://t.me/owner_accSTORE">Aloqa</a></footer>
