@@ -20,7 +20,7 @@
          .replace("</body>", '<script src="tg.js"><\/script></body>')
          .replace("<body>", '<body class="tg">')
          .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">');
-    s = s.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase', '<script>try{var tgl=/tgWebApp/.test(location.hash);if(tgl&&!localStorage.getItem("th"))localStorage.setItem("th","light");if(!location.hash||tgl)location.replace("#/home");}catch(e){}<\/script><script src="https://cdn.jsdelivr.net/npm/@supabase');
+    s = s.replace('<script src="https://cdn.jsdelivr.net/npm/@supabase', '<script>window.requestAnimationFrame=function(){return 0};document.documentElement.classList.add("lite");try{var tgl=/tgWebApp/.test(location.hash);if(tgl&&!localStorage.getItem("th"))localStorage.setItem("th","light");if(!location.hash||tgl)location.replace("#/home");}catch(e){}<\/script><script src="https://cdn.jsdelivr.net/npm/@supabase');
     document.open(); document.write(s); document.close();
   }catch(e){ document.getElementById("ld").textContent = "Yuklanmadi. Qayta oching."; }
 })();
