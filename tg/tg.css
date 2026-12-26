@@ -97,9 +97,32 @@ body.tg .fl.h>label{min-width:0!important;flex:none}
 body.tg .fl.h>label:nth-child(1),body.tg .fl.h>label:nth-child(3),body.tg .fl.h>label:nth-child(5){grid-column:1/-1}
 body.tg .fl.h>.btn{grid-column:1/-1}
 body.tg .fl label>span{color:var(--ink2)!important;font-weight:700;font-size:12px}
-body.tg .fl.h input,body.tg .fl.h select{width:100%;font-size:14px}
+body.tg .fl.h input,body.tg .fl.h select{width:100%}
 body.tg .fl:not(.h){grid-template-columns:1fr!important}
 body.tg .hero:before,body.tg .hero:after{display:none!important}
 body.tg .card,body.tg .grid>*{max-width:none!important;width:auto}
 body.tg .grid{display:block!important}
 body.tg .sq,body.tg input.sq{background:var(--bg)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important}
+/* o'lcham: telefon ekraniga moslash, kattalashmasin */
+html:has(body.tg),body.tg{max-width:100vw;overflow-x:clip!important;-webkit-text-size-adjust:100%}
+body.tg{font-size:14px;line-height:1.45}
+body.tg img,body.tg video,body.tg canvas,body.tg iframe{max-width:100%!important;height:auto}
+body.tg .card{overflow:hidden;font-size:13.5px}
+body.tg .card .ph,body.tg .card img.ph,body.tg .avd{width:100%;border-radius:16px;display:block}
+body.tg .gal{display:flex;gap:6px;overflow-x:auto;margin:6px 0}body.tg .gal img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
+body.tg h1{font-size:22px}body.tg h2{font-size:19px}body.tg h3{font-size:16px}
+body.tg .lead{font-size:14px}
+body.tg .num{font-size:17px!important}
+body.tg .price{font-size:19px!important}
+body.tg .btn,body.tg button.btn{font-size:14px;padding:10px 14px}
+body.tg input,body.tg select,body.tg textarea{font-size:16px!important}
+body.tg .card p,body.tg .spec{font-size:13px;margin:4px 0}
+body.tg header .logo{font-size:16px}
+body.tg .w,body.tg #view,body.tg .card{min-width:0}
+body.tg dialog{width:calc(100vw - 28px);max-width:420px;max-height:86vh;overflow:auto}
+body.tg .fl.h>label:nth-child(2){order:1}body.tg .fl.h>label:nth-child(4){order:2}body.tg .fl.h>label:nth-child(3){order:3}body.tg .fl.h>.btn{order:9}
+body.tg .card .ph{max-height:210px;object-fit:cover}
+#tgphone{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;background:var(--s);border-radius:22px;padding:14px;box-shadow:0 12px 36px rgba(30,20,120,.3);display:none;animation:tgUp .4s both}
+#tgphone.on{display:block}#tgphone p{margin:0 0 10px;color:var(--ink);font-size:13.5px;font-weight:600}
+#tgphone .r{display:flex;gap:8px}#tgphone button{flex:1;border:0;border-radius:14px;padding:11px;font-weight:800;font-size:14px;font-family:inherit}
+#tgphone .y{background:var(--pg);color:#fff}#tgphone .n{background:var(--bg);color:var(--ink2)}

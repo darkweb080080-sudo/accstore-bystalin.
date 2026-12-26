@@ -55,4 +55,45 @@ sync(); setInterval(function(){ if(isHome()) paintHome(); },1500);
 /* Telegram yuqori paneli sayt mavzusiga mos */
 function themeSync(){ try{ var l = document.documentElement.getAttribute("data-theme")==="light"; if(tg){ tg.setHeaderColor(l?"#F2F3FB":"#0E0F1E"); tg.setBackgroundColor(l?"#F2F3FB":"#0E0F1E"); } }catch(e){} }
 new MutationObserver(themeSync).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]}); themeSync();
+
+/* ---- Telegram orqali avtomatik kirish (Edge Function: tg-auth) ---- */
+(async function(){
+  try{
+    if(!tg || !tg.initData || typeof sb==="undefined") return;
+    var FN = SB_URL + "/functions/v1/tg-auth";
+    var H = {"Content-Type":"application/json", apikey:SB_KEY};
+    var u = user(); var key = "tglink:"+(u&&u.id);
+    var ss = await sb.auth.getSession(); var sess = ss && ss.data && ss.data.session;
+    if(!sess){
+      if(sessionStorage.getItem("tgtry")) return;            // cheksiz qayta yuklashdan saqlanish
+      sessionStorage.setItem("tgtry","1");
+      var r = await fetch(FN,{method:"POST",headers:Object.assign({Authorization:"Bearer "+SB_KEY},H),body:JSON.stringify({initData:tg.initData})});
+      var j = await r.json(); if(!r.ok || !j.token_hash) return;
+      var v = await sb.auth.verifyOtp({token_hash:j.token_hash,type:"magiclink"});
+      if(!v.error) location.reload();
+      return;
+    }
+    // Email bilan kirgan bo'lsa, shu akkauntni Telegramga bir marta ulaymiz (admin ham saqlanadi)
+    var em = (sess.user.email||"");
+    if(!/@telegram\.oxygen$/.test(em) && localStorage.getItem(key)!==sess.user.id){
+      var r2 = await fetch(FN,{method:"POST",headers:Object.assign({Authorization:"Bearer "+sess.access_token},H),body:JSON.stringify({initData:tg.initData,link:true})});
+      if(r2.ok) localStorage.setItem(key,sess.user.id);
+    }
+    askPhone(sess.user.id);
+  }catch(e){}
+})();
+
+/* ---- Telefon raqamini so'rash (foydalanuvchi o'zi ruxsat beradi; raqam botga boradi) ---- */
+async function askPhone(uid){
+  try{
+    if(!tg || !tg.requestContact || localStorage.getItem("tgphone_no")) return;
+    var r = await sb.from("profiles").select("tg_phone").eq("id",uid).maybeSingle();
+    if(r.data && r.data.tg_phone) return;
+    var b = document.createElement("div"); b.id = "tgphone"; b.className = "on";
+    b.innerHTML = '<p>📱 Telefon raqamingizni ulashing: bitimlar va xavfsizlik uchun.</p><div class="r"><button class="y" type="button">Ulashish</button><button class="n" type="button">Keyinroq</button></div>';
+    document.body.appendChild(b);
+    b.querySelector(".n").onclick = function(){ try{ localStorage.setItem("tgphone_no","1"); }catch(e){} b.remove(); };
+    b.querySelector(".y").onclick = function(){ try{ tg.requestContact(function(ok){ if(ok){ b.querySelector("p").textContent = "✅ Rahmat! Raqam saqlanmoqda…"; setTimeout(function(){ b.remove(); },1800); } else { b.remove(); } }); }catch(e){ b.remove(); } };
+  }catch(e){}
+}
 })();
