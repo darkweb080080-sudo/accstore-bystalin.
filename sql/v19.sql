@@ -1,4 +1,7 @@
 -- v19: akkaunt savdo adminlari, "Akkauntimni sotish", admin kartalari, video postlar, baholash. Bir marta Run qiling.
+alter table public.profiles add column if not exists phone_verified boolean not null default false;
+alter table public.profiles add column if not exists tg_phone text;
+alter table public.profiles add column if not exists tg_id bigint;
 alter table public.profiles add column if not exists sale_admin boolean not null default false;
 alter table public.profiles add column if not exists adm_phone text;
 alter table public.profiles add column if not exists adm_tg text;
