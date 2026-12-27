@@ -199,6 +199,7 @@ async function render1(){
     else if(route==="garant") await vGarant(v);
     else if(route==="top") await vTop(v);
     else if(route==="mysell") await vMySell(v);
+    else if(route==="adm") await vAdm(v);
     else if(route==="uc") v.innerHTML = '<span class="chip warn">'+t("soon")+'</span><h2>'+t("uc_t")+'</h2><p class="lead">'+t("uc_d")+'</p><a class="btn p" target="_blank" rel="noopener" href="https://t.me/STOREe_ACC">Telegram</a>';
     else if(route==="about") vAbout(v);
     else await vMarket(v);
@@ -329,7 +330,7 @@ function rtgLink(sid){ var x = SR[sid]; return x ? '<p><a class="rtg" href="java
 function accCard(a){
   var ph = a.photos||[], p0 = ph[0] ? '<img class="ph" id="ph-'+h(a.id)+'" loading="lazy" alt="PUBG akkaunt '+h(a.id)+'" src="'+h(ph[0])+'">' : "";
   var gal = ph.length>1 ? '<div class="gal">'+ph.slice(0,5).map(function(u){ return '<img loading="lazy" decoding="async" alt="" data-act="gal" data-id="'+h(a.id)+'" data-u="'+h(u)+'" src="'+h(u)+'">'; }).join("")+'</div>' : "";
-  var pt = PT[a.seller_id] ? '<p><a href="#@'+h(PT[a.seller_id].nick)+'">@'+h(PT[a.seller_id].nick)+'</a> <span class="chip ok">'+t("pt_ver")+'</span></p>' : '<p class="note">'+av(a.seller_id)+(NAMES[a.seller_id]?h(NAMES[a.seller_id])+" · ":"")+t("verified")+'</p>';
+  var pt = PT[a.seller_id] ? '<p><a href="#@'+h(PT[a.seller_id].nick)+'">@'+h(PT[a.seller_id].nick)+'</a> <span class="chip ok">'+t("pt_ver")+'</span></p>' : '<p class="note">'+av(a.seller_id)+(NAMES[a.seller_id]?'<a href="#/adm/'+h(a.seller_id)+'">'+h(NAMES[a.seller_id])+'</a> · ':"")+t("verified")+'</p>';
   pt += rtgLink(a.seller_id);
   return '<div class="card">'+p0+gal+(a.video?'<video class="avd" controls preload="none" playsinline src="'+h(a.video)+'"></video>':"")+'<div class="chips"><span class="chip">'+h(a.id)+'</span><span class="chip">'+h(a.rank)+'</span>'+(a.top?'<span class="chip warn">TOP</span>':"")+(a.status==="bitimda"?'<span class="chip bad">Bron qilingan</span>':"")+'</div>'+
     '<p class="spec">'+t("lvl")+' '+num(a.level)+' · '+t("skins")+' '+num(a.skins)+' · '+t("mythic")+' '+num(a.mythic)+' · '+t("supercar")+' '+num(a.supercars||0)+'</p>'+(a.description?'<p>'+h(a.description)+'</p>':"")+pt+
@@ -870,12 +871,12 @@ var AT = "dash";
 async function vAdmin(v){
   if(!SESS){ v.innerHTML = '<p>Admin paneli faqat administratorlar uchun. Avval kiring.</p><button class="btn p" data-act="auth" data-id="in">'+t("login")+'</button>'; return; }
   if(!isStaff()){ v.innerHTML = '<p>Bu bo\'lim faqat administratorlar uchun.</p>'; return; }
-  var tabs = [["dash","Umumiy",true],["users","Foydalanuvchilar",perm("ban")||perm("pay")],["list","E'lonlar",perm("ban")],["pay","To'lovlar va bitimlar",perm("pay")],["ads","Reklama (TOP)",perm("ads")],["chat","Chat",true],["req","Arizalar",perm("ban")],["sreq","Sotish so'rovlari",isSale()],["myinfo","Mening ma'lumotlarim",isStaff()],["earn","PUL ISHLASH BOSHQARUVI",true],["garant","Garand qo'shish",true],["partners","Hamkorlar",isOwner()],["team","Adminlar va huquqlar",isOwner()||perm("audit")],["set","Sozlamalar",isOwner()],["log","Jurnal",isOwner()]].filter(function(x){ return x[2]; });
+  var tabs = [["dash","Umumiy",true],["users","Foydalanuvchilar",perm("ban")||perm("pay")],["list","E'lonlar",perm("ban")],["pay","To'lovlar va bitimlar",perm("pay")],["ads","Reklama (TOP)",perm("ads")],["chat","Chat",true],["req","Arizalar",perm("ban")],["sreq","Sotish so'rovlari",isSale()],["earn","PUL ISHLASH BOSHQARUVI",true],["garant","Garand qo'shish",true],["partners","Hamkorlar",isOwner()],["team","Adminlar va huquqlar",isOwner()||perm("audit")],["set","Sozlamalar",isStaff()],["log","Jurnal",isOwner()]].filter(function(x){ return x[2]; });
   if(!tabs.some(function(x){ return x[0]===AT; })) AT = "dash";
   v.innerHTML = '<h2>'+(isOwner()?"EGA paneli":"Admin paneli")+'</h2><div class="row">'+tabs.map(function(x){ return '<button class="btn sm '+(AT===x[0]?"p":"")+'" data-act="at" data-id="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div><div id="ab"></div>';
   var b = $("ab");
   if(AT==="dash") await aDash(b); else if(AT==="users") await aUsers(b); else if(AT==="list") await aList(b); else if(AT==="pay") await aPay(b); else if(AT==="ads") await aAds(b);
-  else if(AT==="chat") await vChat(b); else if(AT==="req") await aReq(b); else if(AT==="sreq") await aSreq(b); else if(AT==="myinfo") await aMyInfo(b); else if(AT==="earn") await aEarn(b); else if(AT==="garant") await aGarant(b); else if(AT==="partners") await aPartners(b); else if(AT==="team") await aTeam(b); else if(AT==="set") aSet(b); else if(AT==="log") await aLog(b);
+  else if(AT==="chat") await vChat(b); else if(AT==="req") await aReq(b); else if(AT==="sreq") await aSreq(b); else if(AT==="myinfo") await aMyInfo(b); else if(AT==="earn") await aEarn(b); else if(AT==="garant") await aGarant(b); else if(AT==="partners") await aPartners(b); else if(AT==="team") await aTeam(b); else if(AT==="set") await aSet(b); else if(AT==="log") await aLog(b);
 }
 async function aReq(b){
   var r = await sb.from("kyc_edit_requests").select("*").order("created_at",{ascending:false}).limit(200);
@@ -938,6 +939,10 @@ async function aTeam(b){
   await aSaleTeam(b);
 }
 async function aSet(b){
+  if(isOwner()) aSetOwner(b); else b.innerHTML = "";
+  var d = document.createElement("div"); d.style.marginTop = "14px"; b.appendChild(d); await aMyInfo(d);
+}
+function aSetOwner(b){
   var c = ST.cards||[];
   b.innerHTML = '<form id="sf" class="fl" style="grid-template-columns:1fr;max-width:520px"><label><span>1 dollar necha so\'m</span><input id="sr" type="number" min="1000" value="'+h(ST.rate)+'"></label><label><span>Bo\'lib to\'lash ustamasi, %</span><input id="sm" type="number" min="0" max="100" value="'+h(ST.markup)+'"></label>'+
    [0,1].map(function(i){ var x = c[i]||{}; return '<label><span>Karta '+(i+1)+' nomi</span><input id="cn'+i+'" value="'+h(x.name||"")+'"></label><label><span>Karta '+(i+1)+' raqami</span><input id="cu'+i+'" value="'+h(x.num||"")+'"></label>'; }).join("")+
@@ -974,7 +979,7 @@ async function vMySell(v){
     s += L.length ? '<div class="adl">'+L.map(function(a){ var tg = safeTg(a.tg);
       return '<div class="card adc"><div class="adh">'+avBubble(a.avatar,a.nick||a.name)+'<div><b>'+h(a.name||a.nick||"Admin")+'</b>'+(a.nick?'<small>@'+h(a.nick)+'</small>':"")+(a.cnt?'<div>'+stH(a.avg)+' <small>'+(+a.avg).toFixed(1)+' ('+a.cnt+')</small></div>':'<div><small>Hali baholanmagan</small></div>')+'</div></div>'+
         (a.phone?'<p>📞 <a href="tel:'+h(String(a.phone).replace(/[^\d+]/g,""))+'">'+h(a.phone)+'</a></p>':"")+(tg?'<p>✈️ <a target="_blank" rel="noopener" href="'+h(tg)+'">Telegram</a></p>':"")+
-        '<button class="btn p wide" type="button" data-act="sq-pick" data-id="'+h(a.id)+'">Tanlash</button></div>'; }).join("")+'</div>' : '<p class="note">Hozircha savdo adminlari tayinlanmagan.</p>';
+        '<div class="row"><button class="btn p" type="button" data-act="sq-pick" data-id="'+h(a.id)+'">Tanlash</button><button class="btn" type="button" data-act="adm-go" data-id="'+h(a.id)+'">Profil</button></div></div>'; }).join("")+'</div>' : '<p class="note">Hozircha savdo adminlari tayinlanmagan.</p>';
     window.__SA = L;
     var mr = await sb.from("sell_requests").select("*").eq("user_id",SESS.user.id).order("created_at",{ascending:false}).limit(20), M = mr.data||[];
     if(M.length){ await names(M.map(function(x){ return x.admin_id; })); s += '<h3>Mening so\'rovlarim</h3>'+M.map(function(x){ return '<div class="card"><p><b>'+h(nm(x.admin_id))+'</b> <span class="chip '+(x.status==="sotildi"?"ok":x.status==="rad"?"bad":"warn")+'">'+h({kutilmoqda:"kutilmoqda",qabul:"qabul qilindi",sotildi:"sotildi",rad:"rad etildi"}[x.status]||x.status)+'</span> <small>'+h(new Date(x.created_at).toLocaleDateString())+'</small></p><div class="row"><button class="btn sm" type="button" data-act="sq-chat" data-id="'+h(x.admin_id)+'">Adminga yozish</button>'+(x.status==="sotildi"&&!x.stars?' <button class="btn sm p" type="button" data-act="sq-rate" data-id="'+h(x.id)+'">Adminni baholash</button>':(x.stars?' '+stH(x.stars):""))+'</div></div>'; }).join(""); }
@@ -1065,6 +1070,24 @@ async function aSaleTeam(b){
     '<div class="row"><input id="sau" list="ulist" placeholder="E-pochta yoki ism" autocomplete="off" style="min-width:200px"><button class="btn p" type="button" data-act="sale-add">Savdo admini qilish</button></div>';
   b.appendChild(d);
 }
+/* ---------- admin ommaviy profili ---------- */
+var AP = {tab:"acc"};
+async function vAdm(v){
+  var id = arg; if(!id){ v.innerHTML = '<p>?</p>'; return; }
+  await loadRatings(); await names([id]);
+  var info = null; try{ var sa = await sb.rpc("sale_admins"); info = (sa.data||[]).filter(function(x){ return x.id===id; })[0]; }catch(e){}
+  var ar = await sb.from("accounts").select("*").eq("seller_id",id).order("created_at",{ascending:false}).limit(200);
+  var A = (ar.data||[]).filter(function(a){ return a.status==="sotuvda" || (a.reserved_until && new Date(a.reserved_until).getTime()>Date.now()); });
+  ACCS = A; await loadStories(); var P = PO.list.filter(function(p){ return p.author_id===id; });
+  var name = (info&&info.name)||nm(id), nick = info&&info.nick, avt = (info&&info.avatar)||AVT[id], x = SR[id], tg = info ? safeTg(info.tg) : "";
+  v.innerHTML = '<div class="apf"><button type="button" class="bk" data-act="bk" aria-label="Orqaga">‹</button><div class="apav">'+(avt?'<img alt="" src="'+h(avt)+'">':'<b>'+h(String(name).charAt(0).toUpperCase())+'</b>')+'</div><h2>'+h(name)+'</h2>'+(nick?'<p class="note">@'+h(nick)+'</p>':"")+
+    '<button type="button" class="rvbtn" data-act="rv" data-id="'+h(id)+'">'+(x?stH(x.avg)+' <b>'+(+x.avg).toFixed(1)+'</b> · ':'★ ')+'Reyting va izohlarni ko\'rish</button>'+
+    ((info&&info.phone)||tg?'<div class="apc2">'+(info&&info.phone?'<a class="btn sm" href="tel:'+h(String(info.phone).replace(/[^\d+]/g,""))+'">📞 '+h(info.phone)+'</a>':"")+(tg?'<a class="btn sm" target="_blank" rel="noopener" href="'+h(tg)+'">✈️ Telegram</a>':"")+'</div>':"")+
+    '<div class="seg"><button type="button" class="'+(AP.tab==="acc"?"on":"")+'" data-act="ap-tab" data-id="acc">Akkauntlar <i>'+A.length+'</i></button><button type="button" class="'+(AP.tab==="post"?"on":"")+'" data-act="ap-tab" data-id="post">Postlar <i>'+P.length+'</i></button></div>'+
+    (AP.tab==="acc" ? (A.length?'<div class="mg3">'+A.map(function(a){ var ph = (a.photos||[])[0]; return '<button type="button" class="mt" data-act="ap-acc" data-id="'+h(a.id)+'"><span class="mtp"'+(ph?' style="background-image:url(\''+h(ph)+'\')"':"")+'><em>'+h(a.rank)+'</em></span><span class="mti"><b>'+fmt(a.price)+'</b><small>Lv '+h(a.level)+' · '+h(a.id)+'</small></span></button>'; }).join("")+'</div>':'<p class="note ctr">Hozircha e\'lon yo\'q.</p>')
+      : (P.length?'<div class="mg3">'+P.map(function(p,i){ return '<button type="button" class="mt pv" data-act="po-view" data-id="'+h(id)+'" data-i="'+i+'"><span class="mtp vid"><video muted playsinline preload="metadata" src="'+h(p.video)+'#t=0.5"></video><u>▶</u></span><span class="mti"><b>'+h((p.caption||"Video").slice(0,22))+'</b><small>'+h(new Date(p.created_at).toLocaleDateString())+'</small></span></button>'; }).join("")+'</div>':'<p class="note ctr">Hozircha post yo\'q.</p>'))+'</div>';
+}
+
 /* postlar (hikoyalar) */
 var PO = {list:[],at:0};
 async function loadStories(force){
@@ -1077,10 +1100,14 @@ function drawStories(){
   PO.list.forEach(function(p){ if(!by[p.author_id]){ by[p.author_id] = []; order.push(p.author_id); } by[p.author_id].push(p); });
   var add = isStaff() ? '<button type="button" class="stb" data-act="po-new"><span class="str add">+</span><span class="stn">Post</span></button>' : "";
   el.hidden = !show || (!order.length && !add);
-  el.innerHTML = add+order.map(function(id){ return '<button type="button" class="stb" data-act="po-view" data-id="'+h(id)+'"><span class="str">'+(AVT[id]?'<img alt="" src="'+h(AVT[id])+'">':'<b>'+h(String(nm(id)).charAt(0).toUpperCase())+'</b>')+'</span><span class="stn">'+h(String(nm(id)).slice(0,12))+'</span></button>'; }).join("");
+  el.innerHTML = add+order.map(function(id){ return '<button type="button" class="stb" data-act="adm-go" data-id="'+h(id)+'"><span class="str">'+(AVT[id]?'<img alt="" src="'+h(AVT[id])+'">':'<b>'+h(String(nm(id)).charAt(0).toUpperCase())+'</b>')+'</span><span class="stn">'+h(String(nm(id)).slice(0,12))+'</span></button>'; }).join("");
 }
 
 var ACT = {
+  "bk":function(){ if(history.length>1) history.back(); else location.hash = "#/"; },
+  "adm-go":function(id){ location.hash = "#/adm/"+id; },
+  "ap-tab":function(id){ AP.tab = id; render(); },
+  "ap-acc":function(id){ var a = ACCS.filter(function(x){ return x.id===id; })[0]; if(a) openDlg(accCard(a)); },
   "sq-pick":async function(id){ var a = (window.__SA||[]).filter(function(x){ return x.id===id; })[0]; if(!a) return; SQ.adm = a; SQ.step = 2;
     try{ if(!sessionStorage.getItem("srm"+id)){ var m = await sb.from("messages").insert({thread:srThread(id),body:"Assalomu alaykum, akkaunt sotmoqchiman."}); if(!m.error) sessionStorage.setItem("srm"+id,"1"); } }catch(e){}
     render(); },
@@ -1119,8 +1146,8 @@ var ACT = {
     el.disabled = true; try{ $("pob").hidden = false; var url = await upVideo(f,function(p){ $("pob").firstChild.style.width = p+"%"; $("pon").textContent = "Yuklanmoqda "+p+"%"; });
       var r = await sb.from("posts").insert({author_id:SESS.user.id,video:url,caption:$("poc").value.trim()}); if(r.error) throw r.error; closeDlg(); toast("Post joylandi."); await loadStories(true); drawStories();
     }catch(e){ er.textContent = /relation|schema/i.test(e.message||"")?"Avval v19.sql ni Run qiling.":errMsg(e); el.disabled = false; } },
-  "po-view":function(id){ var L = PO.list.filter(function(p){ return p.author_id===id; });
-    openDlg('<h3>'+h(nm(id))+'</h3><div class="pol">'+L.map(function(p,i){ return '<div class="poi"><video controls playsinline preload="metadata" src="'+h(p.video)+'"></video>'+(p.caption?'<p>'+h(p.caption)+'</p>':"")+'<p class="note">'+h(new Date(p.created_at).toLocaleDateString())+((SESS&&(SESS.user.id===p.author_id||isOwner()))?' · <a href="javascript:void(0)" data-act="po-del" data-id="'+h(p.id)+'">'+t("del")+'</a>':"")+'</p></div>'; }).join("")+'</div>'); },
+  "po-view":function(id,el){ var L = PO.list.filter(function(p){ return p.author_id===id; });
+    openDlg('<h3>'+h(nm(id))+'</h3><div class="pol">'+L.map(function(p,i){ return '<div class="poi" data-i="'+i+'"><video controls playsinline preload="metadata" src="'+h(p.video)+'"></video>'+(p.caption?'<p>'+h(p.caption)+'</p>':"")+'<p class="note">'+h(new Date(p.created_at).toLocaleDateString())+((SESS&&(SESS.user.id===p.author_id||isOwner()))?' · <a href="javascript:void(0)" data-act="po-del" data-id="'+h(p.id)+'">'+t("del")+'</a>':"")+'</p></div>'; }).join("")+'</div>'); var ix = el && el.getAttribute ? el.getAttribute("data-i") : null; if(ix!==null){ var tg = document.querySelector('.poi[data-i="'+ix+'"]'); if(tg) tg.scrollIntoView({block:"start"}); } },
   "po-del":async function(id){ if(!confirm(t("del_q"))) return; var r = await sb.from("posts").delete().eq("id",id); if(r.error){ toast(errMsg(r.error)); return; } closeDlg(); await loadStories(true); drawStories(); },
   "auth":function(id){ authDlg(id); },
   "auth-sw":function(id){ authDlg(id); },

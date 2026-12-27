@@ -3,7 +3,7 @@ html body.tg{--bg:#F2F3FB;--s:#fff;--line:#E3E5F5;--ink:#15172E;--ink2:#7479A0;-
 html:not([data-theme=light]) body.tg{--bg:#0E0F1E;--s:#1A1B33;--line:#2A2C4E;--ink:#F1F2FF;--ink2:#9195BD;--cy:#9A8CFF;--mg:#6C5CFF;--sh:0 6px 20px rgba(0,0,0,.35)}
 html body.tg{background:var(--bg)!important;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:visible;padding-bottom:170px;min-height:100vh;touch-action:pan-y}
 html:has(body.tg){background:var(--bg,#F2F3FB);overflow-y:auto!important;height:auto!important}
-body.tg #bg,body.tg #intro,body.tg #prog,body.tg .remind,body.tg canvas{display:none!important}
+body.tg #bg,body.tg #prog,body.tg .remind,body.tg canvas{display:none!important}
 body.tg *,body.tg *:before,body.tg *:after{animation:none!important;text-shadow:none!important}
 body.tg .w{max-width:560px;padding:0 14px}
 /* sarlavha */
@@ -182,3 +182,13 @@ body.tg .adc .btn.wide{width:100%}
 body.tg .rate .rs{font-size:30px}
 #tghome .tl{grid-template-columns:repeat(2,minmax(0,1fr))}
 #tghome .t{min-width:0}#tghome .lb{min-width:0;overflow-wrap:anywhere}
+
+/* kirish animatsiyasi (OXYGEN SAVDO) Telegram uchun */
+body.tg #intro .word span{animation:ltr2 .7s cubic-bezier(.2,.9,.3,1.3) both!important}
+body.tg #intro .word span:nth-child(1){animation-delay:.15s!important}body.tg #intro .word span:nth-child(2){animation-delay:.3s!important}body.tg #intro .word span:nth-child(3){animation-delay:.45s!important}body.tg #intro .word span:nth-child(4){animation-delay:.6s!important}body.tg #intro .word span:nth-child(5){animation-delay:.75s!important}body.tg #intro .word span:nth-child(6){animation-delay:.9s!important}
+body.tg #intro .tag{animation:tagin2 .9s 1.4s ease both!important}
+body.tg #intro .tag:after{animation:tgline 1s 1.9s ease forwards!important}
+body.tg #intro .bar i{animation:ibar 2.3s .2s cubic-bezier(.4,0,.2,1) forwards!important}
+body.tg #intro .ring{animation:iring 2.4s .9s ease-out infinite!important}
+#tghome .t{padding:11px;gap:10px}#tghome .ic{width:44px;height:44px;border-radius:14px}
+#tghome .lb{font-size:11.5px;overflow-wrap:normal;word-break:normal;hyphens:none}

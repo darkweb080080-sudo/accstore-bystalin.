@@ -447,10 +447,47 @@ html:not([data-theme=light]):not(.has-img) #bg{background-image:linear-gradient(
 .pbar{height:6px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden;margin:8px 0}.pbar i{display:block;height:100%;width:0;background:var(--cy);transition:width .2s}
 .pol{display:flex;flex-direction:column;gap:14px;max-height:68vh;overflow:auto}.poi video{width:100%;border-radius:12px;max-height:56vh;background:#000}
 </style>
+<style>
+/* ===== yangi kirish animatsiyasi: OXYGEN SAVDO ===== */
+#intro .door{display:none}
+html.intro #intro{background:radial-gradient(900px 650px at 50% 42%,#0c1d4d,#02040b 72%);clip-path:circle(150% at 50% 50%);transition:clip-path .95s cubic-bezier(.7,0,.2,1)}
+#intro.go{clip-path:circle(0% at 50% 50%)}
+#intro.go .core{opacity:1;transform:none}
+#intro .word span{animation-name:ltr2;filter:none;transform:perspective(600px) rotateX(-95deg) translateY(30px);transform-origin:50% 100%}
+@keyframes ltr2{60%{opacity:1;transform:perspective(600px) rotateX(12deg)}to{opacity:1;transform:none}}
+#intro .tag{font:800 clamp(26px,9vw,64px) "Chakra Petch",Arial,sans-serif;letter-spacing:.5em;margin-right:-.5em;animation-name:tagin2;position:relative;padding-bottom:12px}
+#intro .tag b{background:linear-gradient(90deg,var(--cy),#fff,var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+#intro .tag:after{content:"";position:absolute;left:50%;bottom:0;height:3px;width:0;background:linear-gradient(90deg,transparent,var(--cy),transparent);transform:translateX(-50%);animation:tgline 1s 1.7s ease forwards}
+@keyframes tagin2{from{opacity:0;transform:scale(.6);letter-spacing:1em}to{opacity:1;transform:none;letter-spacing:.5em}}
+@keyframes tgline{to{width:min(420px,80vw)}}
+/* ===== yagona yopish tugmasi (x) ===== */
+dialog{position:relative;padding-top:46px}
+dialog .row:last-child #dx,#dx{position:absolute;top:10px;right:10px;width:34px;height:34px;min-width:0;padding:0;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);color:var(--ink2);z-index:3}
+/* ===== admin profili ===== */
+.apf{text-align:center;position:relative;padding-top:6px}
+.apf .bk{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--s);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.apav{width:104px;height:104px;margin:0 auto 10px;border-radius:50%;padding:4px;background:conic-gradient(var(--cy),var(--mg),var(--cy));box-shadow:0 0 26px rgba(47,107,255,.35)}
+.apav img,.apav b{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid var(--bg);background:var(--s);display:flex;align-items:center;justify-content:center;font-size:38px;color:var(--ink)}
+.apf h2{margin:4px 0 2px}.apf .note{margin:0 0 10px}
+.rvbtn{display:inline-flex;align-items:center;gap:6px;background:var(--s);border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:99px;font:600 13px inherit;cursor:pointer}
+.rvbtn b{color:var(--gold,#F5A400)}
+.apc2{display:flex;gap:8px;justify-content:center;margin:12px 0 0;flex-wrap:wrap}
+.seg{display:flex;gap:6px;background:var(--s);border:1px solid var(--line);padding:4px;border-radius:99px;margin:16px 0 12px}
+.seg button{flex:1;border:0;background:none;color:var(--ink2);padding:10px 8px;border-radius:99px;font:700 14px inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:linear-gradient(135deg,var(--cy),var(--mg));color:#fff}.seg i{font-style:normal;font-size:11px;opacity:.85;background:rgba(127,127,127,.25);padding:1px 7px;border-radius:99px}
+.mg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:left}
+.mt{background:var(--s);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:0;cursor:pointer;display:flex;flex-direction:column;color:var(--ink);font:inherit;min-width:0}
+.mtp{display:block;position:relative;aspect-ratio:1;background:#0d1020 center/cover no-repeat}
+.mtp em{position:absolute;left:5px;top:5px;font-style:normal;font-size:10px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;border-radius:99px;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtp.vid video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.mtp.vid u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;font-size:22px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.mti{display:flex;flex-direction:column;justify-content:center;gap:1px;height:44px;padding:0 8px;min-width:0}
+.mti b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mti small{font-size:10px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctr{text-align:center;padding:24px 0}
+</style>
 </head>
 <body>
 <div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div id="bgimg"></div><div id="bgdim"></div><div class="rays"></div><div class="zone"></div><div class="plane"></div><div class="grid"></div><canvas id="stars"></canvas><div class="mt m1" id="m1"></div><div class="mt m2" id="m2"></div><div class="fog"></div></div>
-<div id="intro" aria-hidden="true"><div class="door dl"></div><div class="door dr"></div><div class="core"><div class="ring"></div><div class="word"><span>O</span><span>X</span><span>Y</span><span>G</span><span>E</span><span>N</span></div><div class="tag"><b>SAVDO</b> by <b>OXYGEN</b></div><div class="bar"><i></i></div></div><div class="skip">tap to skip</div></div>
+<div id="intro" aria-hidden="true"><div class="door dl"></div><div class="door dr"></div><div class="core"><div class="ring"></div><div class="word"><span>O</span><span>X</span><span>Y</span><span>G</span><span>E</span><span>N</span></div><div class="tag"><b>SAVDO</b></div><div class="bar"><i></i></div></div><div class="skip">tap to skip</div></div>
 <div id="prog"></div>
 <div class="w">
 <header><a class="logo" href="#/" style="text-decoration:none;color:inherit">SAVDO <b>by</b>OXYGEN</a>

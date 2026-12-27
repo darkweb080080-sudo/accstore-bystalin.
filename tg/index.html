@@ -12,7 +12,7 @@
     var r = await fetch("../index.html", {cache:"no-cache"});
     if(!r.ok) throw new Error(r.status);
     var s = await r.text();
-    s = s.replace(/<script>try\{if\(!sessionStorage\.getItem\("intro"\)\)[^<]*<\/script>/, "")
+    s = s
          .replace(/(src|href)="(editor\.js|app\.js|fx\.js)"/g, '$1="../$2"')
          .replace(/url\(img\//g, "url(../img/")
          .replace(/<link rel="canonical"[^>]*>/, "")
